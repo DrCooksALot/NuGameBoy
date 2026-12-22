@@ -59,7 +59,7 @@ Built with the `Batch` helper in `kit.js`: every static piece of a level is merg
 ## 5. Colour
 
 - **Saturated and warm**, in the SNES register. Daytime levels: blue sky into a cream horizon, greens around `0x6fc25a`.
-- **Only three levels are at night:** Lightscape and the two weddings. Everything else, including the title screen and the finale, is daytime. Do not turn a level to night without being asked.
+- **Only three levels are at night:** Lightscape, Anthony & Nicka's wedding and Noah & Chloe's wedding. Metah's wedding was at night too, but its level is the setting up, which happened during the day. Everything else, including the title screen and the finale, is daytime. Do not turn a level to night without being asked.
 - **Night means properly dark, but readable.** Sky near `0x05071c` into `0x151d58`, hemisphere light about 1.5, sun (moon) about 1.1, fog matched to the horizon. The glowing things in the level (fairy lights, installations, lamps) should be what stands out. A first pass with light levels near 1.0 was called too dark; the original dusk-blue (`0x1c2470` sky, lights at 2.5) was called too bright.
 - **Night levels set `tint`** on the level object (around `0xc8ccf4`), which cools the character sprites so they sit in the scene instead of glowing.
 - **Accent set** used for party lights and UI highlights: gold `0xffd27a`, pink `0xff7ab6`, sky `0x7ad7ff`, mint `0x9bff9b`.
@@ -147,7 +147,7 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 | Reference games | *Secret of Mana*, *Tunic*, *Little Devil Inside*, *The Legend of Zelda*. |
 | "How we usually do our cool 3D games" | An earlier 3D game with a diorama feel, probably deleted. The diorama view is the thing to keep building on. |
 | The two leads | See section 3. Named NUNU and TEK. Nunu is the stylised one: pink hair, red antlers. |
-| How dark is night | See section 5. Night only for Lightscape and the weddings. |
+| How dark is night | See section 5. Night only for Lightscape, Anthony & Nicka's and Noah & Chloe's. Metah's level is daytime. |
 | Voice | The deadpan NPC tone is right. |
 
 ## Per-level mood (from the owner)
@@ -156,7 +156,7 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 |---|---|
 | Lightscape | Neon lights covering the botanic garden. An Alice in Wonderland light show in a secret garden. Cool and fun. Built as: neon-edged paths, colour-lit trees, oversized glowing mushrooms and flowers, a rainbow light tunnel, drifting pink and cyan lights. |
 | The Heist | Super goofy, not tense. The grow room is grey and white, with orange shelving being taken apart, lots of grow lights, and pumps. The guard is a friend: if he catches you he says something and looks away. No fine, no dropped gear, no stun. |
-| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). The owner found the dance boring and said they spent a lot of the day setting up, so this level is now a kitchen-chaos setup game (`setup`): match flower tickets on a bench, tie bouquets, carry them to numbered tables, set out chairs. |
+| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. The wedding was at night, but the level is set during the day because that is when they set it up (confirmed). The owner found the dance boring and said they spent a lot of the day setting up, so this level is now a kitchen-chaos setup game (`setup`): match flower tickets on a bench, tie bouquets, carry them to numbered tables, set out chairs. |
 | Anthony & Nicka's Wedding | At night, at The Hampton Maid in Hampton Bays. The windmill is the thing that must be recognisable; white tent on the lawn, dance floor out front under string lights. Sourced: the vintage windmill, large outdoor evening weddings under a tent, rooms on the property. Guessed: the inn's exact look (long, low, grey shingle, white trim), the hedge and hydrangeas, the tent's size and position. |
 | Noah & Chloe's Wedding | In New Orleans, at night, at a mansion on the bayou. It was the reason for the New Orleans trip. Its own level, right after New Orleans. The owner gave only "a mansion on the bayou"; everything else is a guess: white columns and two galleries, live oak and cypress with moss, dock, moon on the water, brass band, beignets. |
 | New Orleans | Sunny and rainy on alternate days: showers roll in and out while you walk the Quarter. A giant red steamboat. They stayed in the French Quarter the whole time. |

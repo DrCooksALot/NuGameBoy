@@ -237,7 +237,7 @@ export const LEVELS = [
     } },
 
   /* ───────────── 3 · METAH'S WEDDING — a garden ceremony in Portland ───────────── */
-  { id: 'metah', tint: 0xd0ccf6, shot: [0, 2.6], prop: 'bouquet', caption: 'we set the whole thing up',
+  { id: 'metah', shot: [0, 2.6], prop: 'bouquet', caption: 'we set the whole thing up',
     outfit: { him: { top: 0x2a2a33, legs: 0x2a2a33, tie: 0xc9b6e6 }, her: { top: 0xf2c9c2, dots: 0xd9628a } },
     kicker: 'August 24, 2024 · Portland, Oregon', title: "Metah's Wedding", sub: 'a white tent, a lake, and a lot of setting up.',
     game: 'setup', icon: '❀', stars: [20, 40, 65],
@@ -245,17 +245,17 @@ export const LEVELS = [
     P: { time: 80, col: 0xff9ab8, bounds: [-12.6, 12.6, -3.3, 6.2], cols: [0xff5f8f, 0xffffff, 0xb08af4], tables: [[-7.4, -1.6], [7.6, -1.6], [-10.4, 2.2]], bench: [3.4, 5], stack: [10.8, 3.6],
       buckets: [[-4.6, 5.3, 0], [-3.2, 5.3, 1], [-1.8, 5.3, 2]], spots: [-1, 1].flatMap((sx) => [0, 1].flatMap((r) => [0, 1].map((k) => [sx * (1.7 + k * 1.05), -1.5 + r * 1.3, Math.PI]))) },
     build(b, c) {
-      sky(0x06071e, 0x1a1c58, 0x141640, 700); lights(0x8088dc, 0x2a4a3c, 1.5, 0xffd8b0, 1.15, -5, 10, 7); fog(0x141640, 34, 110); orb(-50, 44, -120, 6, 0xe8ecff, 1.2);
-      turf(200, 200, 0x2c6a4c);                                                                                               // the big lawn: the reception is right here, next to the lake
-      /* the lake, straight ahead, with the moon on it */
-      b.water(() => b.box(0, .02, -52, 240, .04, 84, 0x223a8c)); b.box(0, .03, -9.9, 240, .05, .9, 0x7a7460);
-      for (let k = 0; k < 16; k++) b.box(-9 - k * 2.1 + Math.sin(k * 2.1) * 1.4, .05, -13 - k * 4.4, 1.6 - k * .05, .02, .16, 0xdfe6ff, 0, 1.1);
-      for (const [x, z, r2] of [[40, -108, 26], [86, -100, 22], [-84, -104, 24], [0, -116, 20]]) b.ball(x, -8, z, r2, 0x14302e, 0, .45);      // the far shore
+      sky(0x4a98e4, 0xd8ecfa, 0xd8ecfa); lights(0xe2f0ff, 0x7a9a5a, 1.8, 0xfff0d4, 2.1, -5, 10, 7); fog(0xd8ecfa, 44, 150);       // setting up happened in the day; the wedding itself was after dark
+      turf(200, 200, 0x6cbc5a);                                                                                               // the big lawn: the reception is right here, next to the lake
+      /* the lake, straight ahead, with the sun on it */
+      b.water(() => b.box(0, .02, -52, 240, .04, 84, 0x4a86d0)); b.box(0, .03, -9.9, 240, .05, .9, 0xd8cca0);
+      for (let k = 0; k < 16; k++) b.box(-9 - k * 2.1 + Math.sin(k * 2.1) * 1.4, .05, -13 - k * 4.4, 1.6 - k * .05, .02, .16, 0xffffff, 0, 1);
+      for (const [x, z, r2] of [[40, -108, 26], [86, -100, 22], [-84, -104, 24], [0, -116, 20]]) b.ball(x, -8, z, r2, 0x5a9a80, 0, .45);      // the far shore
       /* one side: a giant hill */
-      b.ball(-24, -4, -14, 19, 0x1f5242, 0, .85); b.ball(-40, -4, -30, 20, 0x1a4638, 0, .7);
+      b.ball(-26.4, -4, -17.4, 19, 0x5aa656, 0, .85); b.ball(-40, -4, -30, 20, 0x529a5c, 0, .7);
       /* the other side: a small bathroom, up its own little hill, with steps and a light on */
       const HX = 9.6, HZ = -10.5, hillY = (x, z) => -2.2 + 4.5 * Math.sqrt(Math.max(0, 1 - ((x - HX) ** 2 + (z - HZ) ** 2) / 56.25));
-      b.ball(HX, -2.2, HZ, 7.5, 0x2a6650, 0, .6);
+      b.ball(HX, -2.2, HZ, 7.5, 0x62ae58, 0, .6);
       b.box(HX, 2.2, HZ, 2.6, 2, 2, 0xe8e0d0); b.box(HX, 4.2, HZ, 3, .22, 2.4, 0x6a5a50); b.box(HX - .5, 2.25, HZ + 1.01, .7, 1.5, .05, 0x5a4030); b.box(HX + .65, 3.2, HZ + 1.01, .5, .4, .05, 0xffe9b0, 0, 1.2);
       b.cyl(HX - 1.7, 2.1, HZ + 1.2, .05, 2, 0x3b3b4a, 1, 5); b.ball(HX - 1.7, 4.2, HZ + 1.2, .18, 0xffe9b0, 1.25);
       sign('RESTROOM', HX, 3.85, HZ + 1.03, 1.5, .3, { bg: '#f2efe6', fg: '#2a3a6a', border: '#2a3a6a' });
@@ -279,12 +279,12 @@ export const LEVELS = [
       const [bx, bz] = Q.bench; b.box(bx, 0, bz, 2.6, .78, 1, 0x8a6a4a); b.box(bx, .78, bz, 2.8, .08, 1.15, 0xc8a070); b.box(bx + 1, .86, bz + .2, .5, .05, .3, 0xd9628a); b.cyl(bx - 1.05, .86, bz + .25, .09, .16, 0xf2efe6, 1, 8); for (const dx of [-.7, .7]) c.colliders.push({ x: bx + dx, z: bz, r: .7 });
       sign('FLOWERS', bx, .42, bz + .52, 1.7, .4, { bg: '#fff6e6', fg: '#d9628a', border: '#d9628a' });
       const [kx, kz] = Q.stack; for (let j = 0; j < 5; j++) { b.box(kx, j * .14, kz, .5, .1, .5, 0xffffff); b.box(kx + .22, j * .14, kz, .06, .62, .5, 0xf2efe6, 0, 0, 0, .12); } c.colliders.push({ x: kx, z: kz, r: .55 });
-      for (const [x, z] of Q.spots) { b.box(x, .012, z, .56, .012, .56, 0xfff6e6); b.box(x, .014, z, .44, .012, .44, 0x2c6a4c); b.dot(x, .08, z, .05, 0xffe9b0, 1.2); }
+      for (const [x, z] of Q.spots) { b.box(x, .012, z, .56, .012, .56, 0xfff6e6); b.box(x, .014, z, .44, .012, .44, 0x6cbc5a); b.dot(x, .08, z, .05, 0xffe9b0, 1.2); }
       for (const sx of [-1, 1]) c.colliders.push({ x: sx * 10.5, z: -1.2, r: .15 });
       b.box(-5.6, 0, -4.6, 2.4, .8, .8, 0xf6f2ea); for (let k = 0; k < 5; k++) b.cyl(-6.5 + k * .45, .8, -4.6, .09, .24, [0xffd27a, 0xff9ab8, 0xc9b6e6][k % 3], .8, 6);   // the drinks table
       for (const sx of [-1, 1]) { b.cyl(sx * 10.5, 0, -1.2, .08, 4.2, 0xfff6e6, 1, 6); stringLights(b, sx * 3.3, TZ + 2.3, sx * 10.5, -1.2, 3.4, [0xffd27a, 0xffffff], 12, .8); }
       stringLights(b, -10.5, -1.2, 10.5, -1.2, 4.2, [0xffd27a, 0xffffff, 0xff9ab8], 22, 1.2);
-      for (const [x, z, sc] of [[20.5, -6, 2], [24, -13, 2.4]]) tree(b, x, z, sc, 0x2c6a4c);
+      for (const [x, z, sc] of [[20.5, -6, 2], [24, -13, 2.4]]) tree(b, x, z, sc, 0x3f9a58);
       c.amb.push(ambient({ n: 60, col: 0xffb3d1, size: .12, area: 11, h: 9, vy: -.7, add: false, opacity: .85 }));
     } },
 
