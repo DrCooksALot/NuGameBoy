@@ -271,15 +271,16 @@ function buildCity(b, c) {
   for (const sx of [-1, 1]) b.box(-7 + sx * 1.6, 0, 32.1, .1, 2.1, .1, WOOD);
   sign('ADVENTURES\nSIGN UP HERE', -7, 1.1, 32.14, 3.2, 1.3, { bg: '#f6efe0', fg: '#b0302a', border: '#b0302a' }); C.push({ x: -7, z: 32.1, r: .9 });
   const bz = 29.3, RED = 0xb0302a;                                                                                                          // the Steamboat Natchez
-  b.box(-1, -.45, bz, 15.4, .9, 3.6, 0xffffff); b.box(-1, -.45, bz, 15.5, .2, 3.7, RED); b.box(-1.6, .45, bz, 11.6, 1, 3, 0xffffff); b.box(-1, 1.45, bz, 14, .08, 3.5, 0xd8d0c0);
-  b.box(-2, 1.53, bz, 9.6, .95, 2.6, 0xffffff); b.box(-1.6, 2.48, bz, 12.4, .08, 3.3, 0xd8d0c0); b.box(-3, 2.56, bz, 5, .8, 2.1, 0xffffff); b.box(-3, 3.36, bz, 5.4, .08, 2.4, RED);
-  b.box(-5.2, 3.44, bz, 1.5, .85, 1.5, 0xffffff); b.box(-5.2, 4.29, bz, 1.8, .14, 1.8, RED);
-  for (const dz of [-.65, .65]) { b.cyl(-6.6, 2.56, bz + dz, .2, 3.3, 0x1c1a24, 1, 6); b.cyl(-6.6, 5.86, bz + dz, .3, .3, 0xffd27a, 1.3, 6, 1.1); }
-  for (let k = 0; k <= 18; k++) { b.box(-7.6 + k * .74, 1.53, bz + 1.7, .05, .5, .05, 0xffffff); if (k < 16) b.box(-7.2 + k * .74, 2.56, bz + 1.6, .05, .45, .05, 0xffffff); }
-  b.box(-1, 2, bz + 1.7, 13.4, .05, .05, 0xffffff); b.box(-1.6, 3, bz + 1.6, 11.2, .05, .05, 0xffffff);
-  for (let k = 0; k < 8; k++) { b.box(-6.4 + k * 1.3, .7, bz + 1.52, .5, .6, .04, 0x3a4458); b.box(-5.6 + k * 1.1, 1.75, bz + 1.32, .4, .5, .04, 0x3a4458); }
-  for (let k = 0; k < 4; k++) b.box(7.6, -.4, bz, .22, 3, 3.2, RED, 0, 0, 0, k * Math.PI / 4); b.box(6.9, .45, bz, .5, 1.3, 3.5, 0xffffff);
-  sign('NATCHEZ', -1.2, 1.62, bz + 1.34, 3.2, .6, { bg: '#ffffff', fg: '#b0302a', border: '#b0302a' });
+  const BIG = 1.5, N = { box: (x, y, z, w, h, d, ...r) => b.box(x, y * BIG, z, w, h * BIG, d, ...r), cyl: (x, y, z, r, h, ...o) => b.cyl(x, y * BIG, z, r, h * BIG, ...o) };       // she is a giant: everything half as tall again
+  N.box(-1, -.45, bz, 15.4, .9, 3.6, RED); N.box(-1, .38, bz, 15.5, .07, 3.7, 0xffffff); N.box(-1.6, .45, bz, 11.6, 1, 3, RED); N.box(-1, 1.45, bz, 14, .08, 3.5, 0xd8d0c0);
+  N.box(-2, 1.53, bz, 9.6, .95, 2.6, 0xd8463c); N.box(-1.6, 2.48, bz, 12.4, .08, 3.3, 0xd8d0c0); N.box(-3, 2.56, bz, 5, .8, 2.1, 0xffffff); N.box(-3, 3.36, bz, 5.4, .08, 2.4, RED);
+  N.box(-5.2, 3.44, bz, 1.5, .85, 1.5, 0xffffff); N.box(-5.2, 4.29, bz, 1.8, .14, 1.8, RED);
+  for (const dz of [-.65, .65]) { N.cyl(-6.6, 2.56, bz + dz, .2, 3.3, 0x1c1a24, 1, 6); N.cyl(-6.6, 5.86, bz + dz, .3, .3, 0xffd27a, 1.3, 6, 1.1); }
+  for (let k = 0; k <= 18; k++) { N.box(-7.6 + k * .74, 1.53, bz + 1.7, .05, .5, .05, 0xffffff); if (k < 16) N.box(-7.2 + k * .74, 2.56, bz + 1.6, .05, .45, .05, 0xffffff); }
+  N.box(-1, 2, bz + 1.7, 13.4, .05, .05, 0xffffff); N.box(-1.6, 3, bz + 1.6, 11.2, .05, .05, 0xffffff);
+  for (let k = 0; k < 8; k++) { N.box(-6.4 + k * 1.3, .7, bz + 1.52, .5, .6, .04, 0x3a4458); N.box(-5.6 + k * 1.1, 1.75, bz + 1.32, .4, .5, .04, 0x3a4458); }
+  for (let k = 0; k < 4; k++) b.box(8.1, -.75, bz, .24, 4.6, 3.2, RED, 0, 0, 0, k * Math.PI / 4); N.box(6.9, .45, bz, .5, 1.3, 3.5, 0xffffff);
+  sign('NATCHEZ', -1.2, 2.5, bz + 1.34, 3.6, .7, { bg: '#ffffff', fg: '#b0302a', border: '#b0302a' });
   b.box(-1, .1, bz + 2.1, 1.2, .08, 1.3, 0xd8d0c0, 0, 0, .2);
   b.box(13, 0, 22.2, 8, 3.6, 4.8, 0xb86a4a); b.box(13, 3.6, 22.2, 8.3, .25, 5.1, CREAM); b.box(10.5, 3.85, 22.2, 1.6, 1.4, 1.6, 0xb86a4a); for (let k = -3; k <= 3; k++) b.box(13 + k * 1.05, 1.5, 19.78, .6, 1.2, .05, 0x3a4458); rect(9, 17, 19.8, 24.6);
   const jx = sign('JAX BREWERY', 13.6, 4.1, 22.6, 5, .9, { bg: '#1c1a24', fg: '#ffd27a', border: '#ffd27a', glow: true }); jx.rotation.x = -1.05;
@@ -508,6 +509,12 @@ export function errands(ctx) {
   const light = (a, b, c, fogCol, near, far, hemi, hemiCol, sunCol, sun) => { const u = ctx.sky.children[0].material.uniforms; u.a.value.set(a); u.b.value.set(b); u.c.value.set(c); scene.fog = new THREE.Fog(fogCol, near, far);
     ctx.hemi.intensity = hemi; ctx.hemi.color.set(hemiCol); ctx.sun.color.set(sunCol); ctx.sun.intensity = sun; };
   const day = () => light(0x4a5ac0, 0xf0b890, 0xd89a78, 0xe0b098, 46, 135, 2.5, 0xdcd0ff, 0xffe0b0, 2.3);
+  const SUNNY = [0x4a5ac0, 0xf0b890, 0xd89a78, 0xe0b098, 0xdcd0ff], RAINY = [0x4a5478, 0x9aa2b4, 0x8a90a0, 0x9aa2b4, 0xb4bcd8].map((h) => new THREE.Color(h)); let wet = 0, wetT = 0;
+  const weather = (dt) => { if (over) return; if (zone !== 'city') { if (wet) { wet = 0; rain.pts.visible = false; } return; }
+    wetT += dt; const tgt = wetT % 62 > 36 ? 1 : 0; if (wet === tgt) return; if (tgt && !wet) UI.pop('here comes the rain'); else if (!tgt && wet === 1) UI.pop('...and the sun is back');
+    wet = clamp(wet + Math.sign(tgt - wet) * dt * .3, 0, 1); const u = ctx.sky.children[0].material.uniforms;
+    u.a.value.set(SUNNY[0]).lerp(RAINY[0], wet); u.b.value.set(SUNNY[1]).lerp(RAINY[1], wet); u.c.value.set(SUNNY[2]).lerp(RAINY[2], wet); scene.fog.color.set(SUNNY[3]).lerp(RAINY[3], wet);
+    ctx.hemi.color.set(SUNNY[4]).lerp(RAINY[4], wet); ctx.hemi.intensity = 2.5 - wet * .65; ctx.sun.intensity = 2.3 - wet * 1.3; rain.pts.visible = wet > .25; rain.pts.material.size = .13; rain.pts.material.opacity = .75; };
   const night = () => light(0x080820, 0x1a2a4a, 0x0a1a1a, 0x14203a, 26, 105, 1.5, 0x8aa0e0, 0xaac0ff, 1.1);
   const pickBoat = (k) => { const C = COURSES[k]; mode = 'menu';
     UI.menu({ kicker: `race ${k + 1} of ${COURSES.length} · ${C.laps} laps`, title: C.name, text: C.blurb + ' Pick your boat.', clear: true, items: BOATS.map((bt, i) => ({ label: bt.n, hint: bt.hint, fn: () => { closeMenu(); myType = i; startCourse(k, true); } })) }); };
@@ -612,7 +619,7 @@ export function errands(ctx) {
       ctx.sky.position.set(Cam.tp.x, 0, Cam.tp.z); },                                                                                              // the sets are far apart, so the sky travels with the camera
     dispose() { pad.remove(); },
     update(dt, t) {
-      const p = me.g.position; T += dt; lock -= dt;
+      const p = me.g.position; T += dt; lock -= dt; weather(dt);
       if (!opened) { opened = true; speak(OPENING); }
       const A = Input.just.has('A'), Bk = Input.just.has('B'), roam = zone === 'room' || zone === 'city' || zone === 'boat';
       const near = roam && !busy ? spots.reduce((best, s) => { if (s.zone !== zone) return best; const d = Math.hypot(s.x - p.x, s.z - p.z); return d < s.r && (!best || d < best.d) ? { s, d } : best; }, null) : null;
@@ -650,7 +657,7 @@ export function errands(ctx) {
 
 /* ───────── the level ───────── */
 export const NOLA = {
-  id: 'nola', shot: [BX, BZ - 2.3], prop: 'beignet', caption: 'powdered sugar in a thunderstorm', kicker: 'April 2025 · French Quarter', title: 'New Orleans', sub: 'a list, a timeshare, gators, a steamboat.',
+  id: 'nola', shot: [BX, BZ - 2.3], prop: 'beignet', caption: 'powdered sugar in a thunderstorm', kicker: 'April 2025 · French Quarter', title: 'New Orleans', sub: 'sun, rain, sun, rain. a list, a timeshare, gators, a steamboat.',
   game: 'errands', icon: '⚜', stars: [40, 70, 100],
   how: 'A hotel room in the Quarter. The wedding is tomorrow; today is yours. Write the list, then go cross it off.\nWeed, food and gifts come from any of several shops. The man in the life vest at the dock has the adventures: the Hilton, the airboat race, then the steamboat.\nSTICK walk · A talk and buy · B map',
   P: { col: 0xffd27a },

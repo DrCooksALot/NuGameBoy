@@ -372,26 +372,49 @@ export const LEVELS = [
       c.amb.push(ambient({ n: 70, col: 0xc8ff7a, size: .1, area: 14, h: 5 }));
     } },
 
-  /* ───────────── 7 · WAITING FOR GODOT — West 44th Street to the Hudson Theatre ───────────── */
-  { id: 'godot', shot: [0, 0], prop: 'playbill', caption: 'nothing happens, twice. we loved it.', kicker: 'October 22, 2025 · Hudson Theatre', title: 'Waiting for Godot', sub: 'he never shows. we did, barely.',
-    game: 'runner', icon: '★', stars: [30, 70, 110],
-    how: 'Curtain is at 2:00 and West 44th is jammed.\n◀ ▶ change lane around the cabs · A jumps the barricades · grab the tickets',
-    P: { time: 38, shape: 'ticket', col: 0xffd77e, obsCol: [0xffd23a, 0xffd23a, 0x2a2a33, 0xf2efe6], hitPop: 'taxi!', note: '', side: 'lamp', sideX: 4.5, sideScale: 1.15 },
+  /* ───────────── 7 · A DAY AT THE SPA — QC NY on Governors Island: heated pools, old brick barracks, the skyline across the water ───────────── */
+  { id: 'spa', shot: [0, 3.4], prop: 'drop', caption: 'pruney fingers, nowhere to be', outfit: { him: { top: 0xf6dcc6, legs: 0x2b6ad0 }, her: { top: 0xe5352f, dots: 0xffffff, collar: 0xe5352f, legs: 0xecc4a0 } },
+    kicker: 'QC NY · Governors Island', title: 'A Day at the Spa', sub: 'warm water, cold air, the whole skyline.',
+    game: 'swim', icon: '≈', stars: [70, 130, 190],
+    how: 'Three games, one pool.\n1 · RINGS  swim with the stick, A to kick\n2 · THE RACE  tap A to stroke, there and back\n3 · GOING UNDER  hold A to sink, come up before your air runs out. Together counts double.',
+    P: { pool: [-7, 7, -5.4, 1], each: 16, cam: [5.6, 13.4, 2.2, -3.4], col: 0x9fe8ff },
     build(b, c) {
-      sky(0x4a80d8, 0xbfe0ff, 0xbfe0ff); lights(0xdfeeff, 0x8a8a98, 1.9, 0xfff2d8, 2.0, 5, 10, 6); fog(0xcfe4f8, 46, 130);
-      b.box(0, -.3, -52, 7.8, .3, 150, 0x55566a); for (const sx of [-1, 1]) { b.box(sx * 7.4, -.3, -52, 7, .46, 150, 0xb8b4c0); b.box(sx * 3.96, -.3, -52, .16, .48, 150, 0xd8d4e0); }                 // street, sidewalks, curbs
-      const WALL = [0xc8a888, 0xb0866a, 0xd8ccb8, 0x9a8aa8, 0xc0b0a0, 0xa87060];
-      for (let i = 0; i < 12; i++) for (const sx of [-1, 1]) { const z = 4 - i * 7.2, h = 9 + ((i * 31 + (sx > 0 ? 7 : 0)) % 9), col = WALL[(i + (sx > 0 ? 2 : 0)) % 6], x = sx * 9.2;
-        b.box(x, 0, z, 6, h, 7, col); b.box(x, 0, z, 6.1, 2.6, 7.05, 0xe8e0d0); b.box(x, h, z, 6.3, .3, 7.2, 0xe8e0d0);
-        for (let f = 0; f < Math.floor((h - 3) / 1.5); f++) for (let k = -2; k <= 2; k++) b.box(sx * 6.17, 3.1 + f * 1.5, z + k * 1.3, .05, .9, .7, 0x4a5a78);
-        b.box(sx * 5.9, 2.4, z, .5, .3, 3.6, [0xe5484d, 0x1f7a45, 0x3d8bd9, 0xffb347][(i + (sx > 0 ? 1 : 0)) % 4]); b.box(sx * 6.16, .2, z, .05, 2, 1.4, 0x3a2a26); }                              // awnings + doors
-      sign('W 44 St', -4.6, 3.4, -4, 1.7, .42, { bg: '#1f7a45' }); b.cyl(-4.6, .16, -4.02, .05, 3.5, 0x9aa0a8, 1, 5); sign('ONE WAY', 4.6, 2.9, -10, 1.5, .42, { bg: '#1c1a24' }); b.cyl(4.6, .16, -10.02, .05, 3, 0x9aa0a8, 1, 5);
-      // the Hudson Theatre: tan brick over a limestone base, marquee hung on tie rods
-      b.box(0, 0, -90, 15, 12, 6, 0xc8a878); b.box(0, 0, -89.9, 15.2, 3, 6, 0xe8e0d0); b.box(0, 12, -90, 15.6, .5, 6.4, 0xe8e0d0);
-      for (let k = -2; k <= 2; k++) { b.box(k * 2.6, 5, -86.95, 1.3, 2.4, .08, 0x3a4a68); b.cyl(k * 2.6, 7.4, -86.99, .65, .08, 0x3a4a68, 1, 10); b.box(k * 2.6, 9.2, -86.95, 1.3, 1.5, .08, 0x3a4a68); }
-      for (const k of [-1, 0, 1]) b.box(k * 2.4, .16, -86.95, 1.7, 2.5, .08, 0x5a2a20);
-      b.box(0, 3.3, -85.4, 8.6, .7, 3.2, 0x2a2a33); for (let k = -9; k <= 9; k++) b.dot(k * .45, 3.24, -83.86, .07, 0xffe9a0, 1.25); for (const sx of [-1, 1]) b.box(sx * 3.9, 4, -86, .05, 3.3, .05, IRON, 0, 0, .75);
-      sign('WAITING FOR GODOT', 0, 3.65, -83.78, 8.2, .56, { bg: '#fff6e0', fg: '#1c1a24', glow: true }); sign('HUDSON', 0, 4.75, -84.4, 4, .9, { bg: '#1c1a24', fg: '#ffe27a', border: '#ffe27a', glow: true });
+      sky(0x3f8ae0, 0xcfe8ff, 0xd8ecff); lights(0xe6f2ff, 0x8a9aa8, 1.9, 0xfff2d8, 2.1, 5, 10, 6); fog(0xcfe4f8, 70, 190);
+      const DECK = 0xd8d0c0, COPE = 0xf6f2ea, BRICK = 0xa8503c, TRIM = 0xf6f2ea, SLATE = 0x4a4e5a, WOOD = 0xb8864e;
+      c.spawn = { x: -.8, z: -2.2 };
+      /* the deck, with the pool cut into it */
+      b.box(0, -.5, 5.3, 44, .5, 7.4, DECK); b.box(0, -.5, -7.5, 44, .5, 3, DECK); for (const sx of [-1, 1]) b.box(sx * 14.8, -.5, -2.2, 14.4, .5, 7.6, DECK);
+      for (let x = -21; x <= 21; x += 3) { b.box(x, .001, 5.3, .04, .01, 7.4, 0xc8c0b0); b.box(x, .001, -7.5, .04, .01, 3, 0xc8c0b0); if (Math.abs(x) > 8) b.box(x, .001, -2.2, .04, .01, 7.6, 0xc8c0b0); }
+      for (const z of [-8, 4, 7]) b.box(0, .001, z, 44, .01, .04, 0xc8c0b0); for (const z of [-5, -2, 1]) for (const sx of [-1, 1]) b.box(sx * 15, .001, z, 14, .01, .04, 0xc8c0b0);
+      b.box(0, -.72, -2.2, 15.2, .5, 7.6, 0x38bcd8); for (let k = 0; k < 9; k++) b.box(-6 + (k * 5.3) % 12.4, -.215, -5.2 + (k * 2.9) % 6, 1.6 + (k % 3) * .7, .005, .1, 0x9fe8ff);
+      for (const sz of [-1, 1]) b.box(0, 0, -2.2 + sz * 3.95, 16, .06, .4, COPE); for (const sx of [-1, 1]) b.box(sx * 7.8, 0, -2.2, .4, .06, 8.3, COPE);
+      for (const sx of [-1, 1]) for (const dz of [-.25, .25]) { b.cyl(sx * 6.4, -.2, 1.5 + dz, .04, 1.1, 0xc8ccd4, 1, 6); }                                                       // ladder rails
+      /* glass rail, a strip of lawn, then the harbour and Manhattan */
+      for (let k = -7; k <= 7; k++) b.cyl(k * 3, 0, -8.9, .05, 1, 0xc8ccd4, 1, 6); b.box(0, 1, -8.9, 42.2, .05, .08, 0xc8ccd4); b.box(0, .1, -8.9, 42, .8, .03, 0xdff2fa);
+      b.box(0, -.5, -11.5, 120, .46, 5, 0x5aa860); b.box(0, -.5, -14.2, 120, .5, .6, 0x9a9488); b.box(0, -.9, -80, 400, .5, 132, 0x3a7ab8);
+      let q = 5; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 34; i++) { const x = -62 + i * 3.7 + r() * 1.2, h = 9 + r() * 20 * (1 - Math.abs(i - 15) / 24), w = 2.2 + r() * 2; b.box(x, -.6, -92 - r() * 10, w, h, w, [0x8fa6c4, 0x9cb2cc, 0x7f98b8, 0xa8bcd4][i % 4]); if (i % 5 === 2) b.box(x, h - .6, -93, w * .5, 2 + r() * 3, w * .5, 0x8fa6c4); }
+      b.cyl(-14, -.6, -90, 3, 34, 0x9cc0dc, .45, 4); b.cyl(-14, 33.4, -90, .14, 9, 0xd8e4f0, .3, 4);                                                                            // the tall one, with its spire
+      b.box(0, -.7, -88, 150, .9, 6, 0x6a8a78);
+      b.box(22, -.7, -34, 9, 1.6, 2.8, 0xf08a2a); b.box(22, .9, -34, 7.4, 1, 2.4, 0xf08a2a); b.box(22, 1.9, -34, 4, .7, 1.8, 0xf6f2ea); b.box(22, .1, -32.58, 8.6, .16, .04, 0x1f3a6a); for (let k = 0; k < 8; k++) b.box(18.9 + k * .9, 1.2, -32.78, .5, .4, .04, 0x2a3a4a);   // the orange ferry, going the other way
+      /* the old brick barracks along the left side, white porch out front */
+      const BXX = -18.6;
+      b.box(BXX, 0, -1.5, 6, 7.4, 15, BRICK); b.box(BXX, 7.4, -1.5, 6.5, .3, 15.5, TRIM); for (const sx of [-1, 1]) b.box(BXX + sx * 1.55, 8.4, -1.5, 3.7, .22, 15.6, SLATE, 0, 0, 0, -sx * .55); b.box(BXX, 7.6, -1.5, .4, 1.7, 15.2, BRICK);
+      for (let k = 0; k < 6; k++) { const z = -7.8 + k * 2.5; for (const y of [.9, 3.2, 5.4]) { b.box(BXX + 3.02, y, z, .08, 1.5, 1.1, TRIM); b.box(BXX + 3.06, y + .1, z, .04, 1.3, .86, 0x2a3a4a); }
+        b.cyl(BXX + 4.5, 0, z + 1.25, .13, 2.8, TRIM, 1, 6); }
+      b.box(BXX + 3.9, 2.8, -1.5, 1.7, .2, 15.2, TRIM); b.box(BXX + 3.9, 0, -1.5, 1.7, .12, 15.2, 0xc8c0b0); b.box(BXX + 1, 8.2, -6, .8, 1.8, .8, BRICK);
+      sign('QC NY', -11.4, .9, -6.9, 2.4, .9, { bg: '#f6f2ea', fg: '#2a3a4a', border: '#2a3a4a' }); for (const sx of [-1, 1]) b.cyl(-11.4 + sx * 1.1, 0, -6.9, .06, 1, 0x2a3a4a, 1, 6);
+      /* the right side: loungers under white umbrellas, robes, a little sauna cabin */
+      for (let k = 0; k < 4; k++) { const x = 10.4 + (k % 2) * 3.3, z = -4.6 + (k >> 1) * 3.6; b.box(x, .28, z, .8, .1, 1.9, 0xf6f2ea); b.box(x, .3, z - .8, .8, .1, .9, 0xf6f2ea, 0, 0, -.8); for (const dz of [-.7, .7]) b.box(x, 0, z + dz, .7, .28, .06, 0x8a8478);
+        if (k % 2 === 0) { b.cyl(x + 1.6, 0, z - .3, .05, 2.6, 0xc8ccd4, 1, 6); b.cone(x + 1.6, 2.3, z - .3, 1.7, .7, 0xffffff); } if (k === 2) b.box(x, .39, z + .2, .7, .04, .9, 0x4fc4d8); }
+      person(3, 10.4, -4.5, -.6, .36, { top: 0xffffff, legs: 0xffffff }); person(8, 13.4, 1.6, -1.2, 0, { top: 0xffffff, legs: 0xffffff }); person(6, 14.6, 1.9, -1.9, 0, { top: 0xffffff, legs: 0xffffff });
+      b.box(17.6, 0, -6.6, 4.4, 2.7, 3.2, WOOD); b.box(17.6, 2.7, -6.6, 4.9, .18, 3.7, 0x6a4a30); b.box(16.6, 0, -4.98, 1, 2, .06, 0x6a4a30); b.box(18.4, 1, -4.98, 1.4, 1, .06, 0xbfe6f4);
+      for (const [dx, h] of [[-.5, .5], [-.25, .8], [0, .4], [.25, .65], [.5, .35]]) b.box(18.4 + dx, 1, -4.94, .2, h, .03, 0x6a4a30);                                              // the skyline cut out of wood in the sauna window
+      sign('SAUNA', 17.6, 2.25, -4.96, 1.7, .5, { bg: '#6a4a30', fg: '#fff2d8' });
+      /* a round hot tub, towels, and steam coming off the water */
+      b.cyl(-11.6, 0, 4.4, 1.7, .34, COPE, 1, 14); b.cyl(-11.6, .3, 4.4, 1.4, .06, 0x38bcd8, 1, 14);
+      for (const [x, z, col, ry] of [[-4.6, 2.6, 0xffffff, .2], [3.2, 2.9, 0xff9ab8, -.3], [8.6, 3.6, 0x4fc4d8, .1]]) b.box(x, 0, z, .7, .05, 1.2, col, ry);
+      c.amb.push(ambient({ n: 46, col: 0xffffff, size: .2, area: 7.5, h: 1.6, drift: .35, add: false, opacity: .3 }));
     } },
 
   /* ───────────── 7 · NOVEMBER 19 — the old town from the first games, by the lake ───────────── */
