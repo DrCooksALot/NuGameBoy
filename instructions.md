@@ -20,7 +20,7 @@ These came from direct feedback. Do not undo them without being asked.
 | **Cute over cinematic.** | The first version was moody low-poly with bloom and letterboxing. It was rejected as "trying to do too much". |
 | **No post-processing at all.** Render straight to the canvas. | Bloom, float render targets and a custom shader pass blanked the screen on a real phone GPU. |
 | **No white flashes.** Fades use the dark DOM overlay (`#fade`). | Explicit request. The camera-flash effect was removed for this. |
-| **No shadow maps.** Characters get a soft blob shadow. | Removed as the likeliest remaining trigger for lost graphics contexts. |
+| **No shadow maps.** Shadows are baked on the CPU instead (section 10b). | Removed as the likeliest remaining trigger for lost graphics contexts. |
 | **No floating islands.** Ground runs to the horizon. | "I don't like the floating map, how it looks in space." |
 | **Real objects, not abstract shapes.** A pickup is a croissant, a key, a lantern; an obstacle is a car or a barricade. | Coloured boxes and glowing balls were called out as "shapes that don't make sense". |
 | **Levels are real places.** Build from what is actually there; use satellite views or sourced descriptions when available. | Lightscape was rebuilt twice to match Brooklyn Botanic Garden. |
@@ -47,8 +47,8 @@ Drawn procedurally in `three-years/js/kit.js` (`drawFrame`, `atlas`, `makeChar`)
 
 Built with the `Batch` helper in `kit.js`: every static piece of a level is merged into one mesh.
 
-- **Shapes:** smooth and rounded. Spheres for tree canopies and bushes, cylinders and boxes for the rest. No flat-shaded faceting.
-- **Material:** `MeshLambertMaterial` with vertex colours. Each piece gets a slight automatic tint variation so large surfaces are not flat.
+- **Shapes:** smooth and rounded. Lumpy spheres for tree canopies and bushes, cylinders and boxes for the rest. No flat-shaded faceting.
+- **Material:** `MeshLambertMaterial` with vertex colours, extended in `look.js` (section 10b). Each piece gets a slight automatic tint variation so large surfaces are not flat.
 - **Ground:** `turf()` gives the two-tone checkerboard lawn (1-unit tiles). Paths, paving and floors are thin boxes laid on top.
 - **Lights and glow:** light sources are unlit bright shapes (`glow` argument, capped at 1.25 × so colours stay colours instead of clipping to white). Strings of fairy lights are tiny cubes from `Batch.dot()`.
 - **Signs carry real lettering.** Use `sign()` (canvas text) for anything that would have words on it: gate names, exit signs, marquees, stall banners.
@@ -100,15 +100,29 @@ Each level ends by posing the two leads in the scene with one prop from that lev
 
 Measured with `renderer.info` during play. Stay inside these.
 
-| | Target | Heaviest level today |
+| | Target | Today |
 |---|---|---|
-| Draw calls | under 50 | 46 |
-| Triangles | under 75k | about 76k (Lightscape, at the limit: add nothing without removing something). New Orleans is a known exception at about 111k: it is five sets in one merged mesh. Do not add to it. |
+| Draw calls | under 80 | 14 to 75. Noah & Chloe's is the highest, because its guests walk around. |
+| Triangles drawn | under 90k | Lightscape about 88k (at the limit: add nothing without removing something). New Orleans about 58k: its sets are separate meshes, so only the one in view is drawn. |
 
-- Static scenery: one merged mesh per level, plus one for unlit glow.
+- Static scenery: one merged mesh per area, plus one for unlit glow and one for water. A level made of several far-apart sets lists them in `lit` (and `zones` for sets that need no baked light).
 - Repeated moving things: pooled `InstancedMesh` via `items()`. Never one mesh per pickup for the whole level.
+- Guests who never move: use `person()`. Their shadow is baked, which saves a draw call each.
 - Small props use the low-detail sphere; build them with `b.lo = true`.
-- Phone pixel ratio is capped at 1.5. There is a low-resolution safe mode after a graphics loss.
+- Phone pixel ratio is capped at 1.5. `Quality` in `engine.js` steps resolution down if frames average over 27 ms, then hides grass and halos. There is also a low-resolution safe mode after a graphics loss.
+
+## 10b. How the light works (`three-years/js/look.js`)
+
+Shadow maps, render targets and post-processing are still banned (section 2). The lighting is worked out **once, on the CPU**, when a level is built:
+
+- **Sun shadows and contact shade:** each merged piece's outline is projected onto the ground and drawn into a small canvas. Shadows fall mostly sideways on purpose: straight back, the camera would never see them.
+- **Pools of light:** every `glow` piece lights the ground around it in its own colour. Strong at night, faint by day. Placing a lamp is enough; there is nothing else to set up.
+- Both end up in one ordinary texture per area, read by world position. Only things standing on the ground (y near 0) receive shadows.
+- **Characters** cast their own pixel silhouette, and pick up a little of the light they stand in.
+- **Materials:** a lighter line along every edge, a darker foot near the ground, dabbed leaves on green round shapes, faint paving on large floors.
+- **Water:** build it inside `b.water(() => ...)` and it ripples and foams at its edges.
+- **Grass** grows by itself on `turf()` wherever nothing else stands. **Halos** round lights are one additive Points call, at night only.
+- If a phone rejects the shader, everything falls back to plain Lambert and the reason is logged under DIAGNOSTICS.
 
 ## 11. Sound
 
@@ -142,13 +156,15 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 |---|---|
 | Lightscape | Neon lights covering the botanic garden. An Alice in Wonderland light show in a secret garden. Cool and fun. Built as: neon-edged paths, colour-lit trees, oversized glowing mushrooms and flowers, a rainbow light tunnel, drifting pink and cyan lights. |
 | The Heist | Super goofy, not tense. The grow room is grey and white, with orange shelving being taken apart, lots of grow lights, and pumps. The guard is a friend: if he catches you he says something and looks away. No fine, no dropped gear, no stun. |
-| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). |
+| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). The owner found the dance boring and said they spent a lot of the day setting up, so this level is now a kitchen-chaos setup game (`setup`): match flower tickets on a bench, tie bouquets, carry them to numbered tables, set out chairs. |
 | Anthony & Nicka's Wedding | At night, at The Hampton Maid in Hampton Bays. The windmill is the thing that must be recognisable; white tent on the lawn, dance floor out front under string lights. Sourced: the vintage windmill, large outdoor evening weddings under a tent, rooms on the property. Guessed: the inn's exact look (long, low, grey shingle, white trim), the hedge and hydrangeas, the tent's size and position. |
 | Noah & Chloe's Wedding | In New Orleans, at night, at a mansion on the bayou. It was the reason for the New Orleans trip. Its own level, right after New Orleans. The owner gave only "a mansion on the bayou"; everything else is a guess: white columns and two galleries, live oak and cypress with moss, dock, moon on the water, brass band, beignets. |
 | New Orleans | Sunny and rainy on alternate days: showers roll in and out while you walk the Quarter. A giant red steamboat. They stayed in the French Quarter the whole time. |
 | A Day at the Spa | QC NY on Governors Island, daytime. Replaces Waiting for Godot. Three swimming games in one pool (rings, a race, going under together). Sourced: restored brick army barracks, heated outdoor pools facing lower Manhattan, a pool with music underwater, a sauna with the skyline cut out of wood. Guessed: the deck layout, loungers, the orange ferry passing. |
 
-## Weddings are dances (from the owner)
+## Weddings were dances (superseded: see "Each wedding is its own game")
+
+Kept for the record of what the owner asked for at the time. No level uses the dance now.
 
 Every wedding level is a dance, and it is a **couples dance**: the two leads dance with each other, not side by side in time. The old three-lane falling-note game was rejected as a "guitar hero rip off" and removed. Do not bring back lanes or falling notes.
 
@@ -164,8 +180,29 @@ How it works (`three-years/js/dance.js`):
 
 Ask about these one level at a time; do not guess in bulk.
 
-1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Still to ask: Happy Birthday. Also the date of the spa day.
+1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Happy Birthday stays as it is (owner's call). Still to ask: the date of the spa day.
 2. **Sprite detail:** keep 24 × 30, or go larger? More animation for the leads (sitting, hugging, dancing)?
 3. **Type:** stay with Courier New, or bundle a real pixel font?
 4. **Shell colour:** keep the periwinkle body?
 5. **Off limits:** people, places, jokes or details that should never appear.
+
+## No invisible walls
+
+From direct feedback. Every place the player is stopped must have something visible stopping them.
+
+- The edge of a map is a real thing: a hedge, a fence, a rope line, a row of buildings, water. Never bare ground that just stops.
+- A collider is no bigger than the object it belongs to. Long shapes (ponds, walls) get a row of circles fitted to the rim, with small ones on the corners, not a few large ones.
+- Anything thin and dark is invisible at night. Fences and railings get a light colour and a few lights.
+- Check with a top-down render that draws the colliders and bounds over the scene before saying a level is done.
+
+## Each wedding is its own game
+
+The owner found the dances boring. Every wedding now has a different job to do, all with stations to run between, built for two:
+
+| Wedding | Game | Mode |
+|---|---|---|
+| Metah's | setting up: flower tickets, bouquets, chairs | `setup` |
+| Anthony & Nicka's | cocktail hour: glass, ice, a held pour, garnish, deliver | `bar` |
+| Noah & Chloe's | a second line: gather guests into a line, lead it to the band, do not cross it | `parade` |
+
+The couples dance (`dance.js`) is not used by any level.

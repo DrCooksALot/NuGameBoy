@@ -2,6 +2,7 @@
 // Everything static is baked into one mesh per level, so detail costs vertices, not draw calls.
 import { THREE, scene, world } from './engine.js';
 import { turf, island, tree, pine, lamp, house, stringLights, sky, lights, orb, ambient, makeChar, critter, sign, items, Batch } from './kit.js';
+import { stand } from './look.js';
 import { NOLA } from './nola.js';
 
 const fog = (c, a, b) => { scene.fog = new THREE.Fog(c, a, b); };
@@ -13,7 +14,7 @@ const IRON = 0x24222c, WOOD = 0x8a5a36;
 const SKINS = [0xe6b596, 0xd59a70, 0xb9794f, 0xf0c8a4, 0x9a6a48], HAIRS = [0x1a1412, 0x3a2a20, 0x6b3a24, 0xc8a050, 0x555060], TOPS = [0xe5484d, 0x3d8bd9, 0xf2efe6, 0xffd27a, 0x4fae6a, 0x8a5ad0, 0x2a2a33, 0xff9ab8];
 function person(i, x, z, face = 0, y = 0, o = {}) {
   const c = makeChar({ skin: SKINS[i % 5], hair: HAIRS[(i * 3) % 5], top: TOPS[(i * 5) % 8], legs: [0x2a2a33, 0x3b4a8a, 0x6a5240][i % 3], style: ['short', 'long', 'bun', 'curly'][i % 4], ...o });
-  c.g.position.set(x, y, z); c.face = face; c.anim(0, 0); c.sh.visible = y === 0; world.add(c.g); return c;
+  c.g.position.set(x, y, z); c.face = face; c.anim(0, 0); c.sh.visible = false; if (y === 0) stand(x, z); world.add(c.g); return c;          // a guest never moves, so their shadow is baked
 }
 /* a white pop-up vendor canopy with a table of goods */
 function tent(b, x, z, ry, goods = 0xe5484d) {
@@ -24,6 +25,11 @@ function tent(b, x, z, ry, goods = 0xe5484d) {
   for (let i = -1; i <= 1; i++) b.box(x + s * .5 + c * i * .5, .79, z + c * .5 - s * i * .5, .28, .16, .28, [goods, 0xffd27a, 0x3d8bd9][i + 1], -ry);
 }
 function chair(b, x, z, ry, col = 0xffffff) { b.box(x, 0, z, .46, .46, .46, col, ry); b.box(x - Math.sin(ry) * .2, .46, z - Math.cos(ry) * .2, .46, .56, .07, col, ry); }
+function ropeLine(b, X0, X1, Z0, Z1, skip = '') {            // posts with a rope and a light on each: the visible edge of a lawn. skip: sides to leave open, from 'nsew'
+  const post = (x, z) => { b.cyl(x, 0, z, .07, .62, 0xf6f2e8, 1, 6); b.dot(x, .7, z, .08, 0xffe9b0, 1.25); }, nx = Math.round((X1 - X0) / 2.2), nz = Math.round((Z1 - Z0) / 2.2);
+  for (const [z, k] of [[Z0, 'n'], [Z1, 's']]) if (!skip.includes(k)) { for (let i = 0; i <= nx; i++) post(X0 + (X1 - X0) * i / nx, z); b.box((X0 + X1) / 2, .5, z, X1 - X0, .05, .05, 0xd9c8a0); }
+  for (const [x, k] of [[X0, 'w'], [X1, 'e']]) if (!skip.includes(k)) { for (let i = 0; i <= nz; i++) post(x, Z0 + (Z1 - Z0) * i / nz); b.box(x, .5, (Z0 + Z1) / 2, .05, .05, Z1 - Z0, 0xd9c8a0); }
+}
 function roundTable(b, x, z) { b.cyl(x, 0, z, .09, .78, 0x6a5240, 1, 6); b.cyl(x, .78, z, 1.08, .07, 0xfff6e6, 1, 12); b.cyl(x, .5, z, 1.02, .28, 0xfff6e6, 1.04, 12);
   b.ball(x, 1.02, z, .17, 0xff9ab8); b.ball(x + .12, 1, z + .06, .12, 0xffffff); b.cyl(x, .85, z, .05, .1, 0x7ad7ff, 1, 6); b.dot(x + .34, .95, z, .05, 0xffe9a0, 1.25);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .6; chair(b, x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, Math.atan2(-Math.cos(a), -Math.sin(a)), 0xf2e6d0); } }
@@ -43,7 +49,7 @@ export const LEVELS = [
     caption: 'taken by two strangers who also love Spirited Away', kicker: 'December 2023 · Brooklyn Botanic Garden', title: 'Lightscape', sub: 'a secret garden, lit in neon. one missing glove.',
     game: 'explore', icon: '✦', stars: [8, 16, 24],
     how: 'Take photos together at the glowing frames around the garden: stand in one and press A.\nThen ask couples (A) until one will take a picture of you both, and lead them to the fountain.\nMind the other visitors and the squirrels; dash (A) past them. There is a hot toddy cart. Somewhere there is a glove.',
-    P: { col: [0xffd77e, 0xff9a62], bounds: [-22.5, 8.4, -33.4, 25.2], goal: { x: 4, z: 2.9 },
+    P: { col: [0xffd77e, 0xff9a62], bounds: [-22.5, 8.4, -33.4, 25.2], goal: { x: 6.7, z: 2.9 },
       // the photo quest: stand in the frame together and press A. pressing as the frame swells is a perfect shot
       photos: [{ x: 4, z: 22.9, name: 'the entrance' }, { x: 7.3, z: 7.2, name: 'the koi pond' }, { x: 7.3, z: -1.6, name: 'the Palm House' }, { x: -4.8, z: .65, name: 'the Winter Cathedral' },
         { x: -9, z: -16, name: 'Sea of Light' }, { x: -9, z: -30.2, name: 'the Supernova' }, { x: -18.8, z: -17.4, name: 'the rose garden' }, { x: -13.2, z: 4.8, name: 'the toddy cart' }],
@@ -76,18 +82,20 @@ export const LEVELS = [
       const BRICK = 0xa8604e, STONE = 0xd8cab8, WATER = 0x161e52, PATH = 0x8f90a4, GLOBE = [0xff7ab6, 0x7ad7ff, 0xffd77e, 0x9bffb0], NEON = [0xff3fa4, 0x3fe0ff, 0xb46bff, 0x7dff6a, 0xffd23f, 0xff7a3f];
       /* Lily Pool Terrace */
       b.box(4, 0, 1, 9.6, .06, 24.8, BRICK);
-      const pool = (z0, z1, round) => { const zc = (z0 + z1) / 2, len = z1 - z0; b.box(4, .06, zc, 4, .1, len + .8, STONE); b.box(4, .1, zc, 3.2, .08, len, WATER);
-        if (round) { b.cyl(4, .06, z0, 2, .1, STONE, 1, 14); b.cyl(4, .1, z0, 1.6, .08, WATER, 1, 14); }
-        for (let z = z0 + .6; z < z1; z += 1.25) { c.colliders.push({ x: 4, z, r: 1.75 }); for (const sx of [-1, 1]) b.dot(4 + sx * 1.9, .2, z, .05, 0xffe9b0, 1.25); }                    // you cannot walk on water; lights along the rim
+      const pool = (z0, z1, round) => { const zc = (z0 + z1) / 2, len = z1 - z0; b.box(4, .06, zc, 4, .1, len + .8, STONE); b.water(() => b.box(4, .1, zc, 3.2, .08, len, WATER));
+        if (round) { b.cyl(4, .06, z0, 2, .1, STONE, 1, 14); b.water(() => b.cyl(4, .1, z0, 1.6, .08, WATER, 1, 14)); }
+        { const a = z0 + 1.35, e = z1 - 1.35, n = Math.ceil((e - a) / 1.2); for (let k = 0; k <= n; k++) c.colliders.push({ x: 4, z: a + (e - a) * k / n, r: 1.75 });
+          for (const zz of round ? [z1] : [z0, z1]) for (const sx of [-1, 1]) c.colliders.push({ x: 4 + sx * 1.45, z: zz + (zz === z0 ? .15 : -.15), r: .55 }); if (round) c.colliders.push({ x: 4, z: z0, r: 1.75 }); }
+        for (let z = z0 + .6; z < z1; z += 1.25) for (const sx of [-1, 1]) b.dot(4 + sx * 1.9, .2, z, .05, 0xffe9b0, 1.25);                    // you cannot walk on water; lights along the rim
         for (let k = 0; k < 9; k++) { const x = 4 + Math.sin(k * 2.3 + z0) * 1.2, z = z0 + .7 + (k + .5) * (len - 1) / 9; b.cyl(x, .18, z, .2, .02, 0x3f8a52, 1, 7); if (k % 2) b.ball(x + .3, .3, z + .2, .13, GLOBE[k % 4], 1.25); } };
       pool(-9, -2.2, true); pool(3.5, 10.4, false);
       const koi = items(12, 'koi', [0xff7a2a, 0xffffff, 0xffb347, 0xff5a3a]);                                           // the koi, circling under the lights
       c.amb.push({ update(dt, t) { for (let i = 0; i < 12; i++) { const south = i % 2, zc = south ? 6.95 : -5.6, a = t * (.35 + (i % 5) * .07) * (i % 3 ? 1 : -1) + i * 1.7, rx = .5 + (i % 4) * .28, rz = 1.2 + (i % 3) * .85;
         koi.set(i, 4 + Math.cos(a) * rx, .2, zc + Math.sin(a) * rz, 1.25, Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz) + (i % 3 ? 0 : Math.PI)); } koi.flush(); } });
-      b.cyl(4, .02, .65, 2.7, .06, STONE, 1, 22); b.cyl(4, .08, .65, 1.6, .16, STONE, 1, 18); b.cyl(4, .2, .65, 1.35, .06, WATER, 1, 18);                                               // the round fountain between them
+      b.cyl(4, .02, .65, 2.7, .06, STONE, 1, 22); b.cyl(4, .08, .65, 1.6, .16, STONE, 1, 18); b.water(() => b.cyl(4, .2, .65, 1.35, .06, WATER, 1, 18));                                               // the round fountain between them
       b.cyl(4, .2, .65, .34, .5, 0xf2efe6, .8, 10); b.ball(4, .86, .65, .3, 0xf2efe6); for (let k = 0; k < 6; k++) b.dot(4 + Math.cos(k * 1.05) * .2, 1.1 + (k % 3) * .22, .65 + Math.sin(k * 1.05) * .2, .05, 0xdff4ff, 1.25);
-      c.colliders.push({ x: 4, z: .65, r: 1.65 });
-      b.box(4, 0, -11.7, 9.6, .3, 1.1, STONE); b.box(4, 0, -12.5, 9.6, .6, .8, STONE); b.box(4, .6, -13.2, 9.6, 1, .5, STONE); b.cyl(4, .3, -11.9, 1, .5, STONE, 1, 12); b.cyl(4, .78, -11.9, .8, .04, WATER, 1, 12);   // north steps and wall fountain
+      c.colliders.push({ x: 4, z: .65, r: 1.3 });
+      b.box(4, 0, -11.7, 9.6, .3, 1.1, STONE); b.box(4, 0, -12.5, 9.6, .6, .8, STONE); b.box(4, .6, -13.2, 9.6, 1, .5, STONE); b.cyl(4, .3, -11.9, 1, .5, STONE, 1, 12); b.water(() => b.cyl(4, .78, -11.9, .8, .04, WATER, 1, 12));   // north steps and wall fountain
       for (const z of [-7, -4, 5.2, 8.4]) { b.box(.2, 0, z, .5, .44, 1.5, 0x6a4a30); b.box(-.05, .44, z, .1, .4, 1.5, 0x6a4a30); c.colliders.push({ x: .2, z, r: .7 }); }
       for (const z of [-10, -2.4, 3.6, 11.4]) for (const x of [-.4, 8.5]) { lamp(b, x, z, 0xffe9b0, 2.4); if (x < 0) c.colliders.push({ x, z, r: .2 }); }
       /* the Palm House, along the east side: glass walls, white ribs, the curved end facing the fountain */
@@ -122,8 +130,13 @@ export const LEVELS = [
       /* the entrance: you start outside the gate and walk in. piers, iron fence, the lit sign, a ticket booth */
       b.box(4, .02, 19.4, 4.4, .05, 12.6, PATH);
       for (const sx of [-1, 1]) { b.box(4 + sx * 2.7, 0, 21, .9, 3.4, .9, STONE); b.box(4 + sx * 2.7, 3.4, 21, 1.1, .2, 1.1, 0xf2efe6); b.ball(4 + sx * 2.7, 3.86, 21, .3, 0xffe9b0, 1.25); c.colliders.push({ x: 4 + sx * 2.7, z: 21, r: .6 });
-        for (let k = 0; k < 16; k++) { const x = 4 + sx * (3.6 + k * .9); b.box(x, 0, 21, .07, 1.9, .07, 0x24222c); if (x > -23 && x < 9) c.colliders.push({ x, z: 21, r: .5 }); }
-        b.box(4 + sx * 10.4, 1.8, 21, 14.4, .08, .08, 0x24222c); b.box(4 + sx * 10.4, .3, 21, 14.4, .08, .08, 0x24222c); }
+        const N = sx < 0 ? 30 : 7, len = N * .9; for (let k = 0; k < N; k++) { const x = 4 + sx * (3.6 + k * .9); b.box(x, 0, 21, .09, 1.9, .09, 0x8a8698); if (k % 3 === 0) b.dot(x, 1.98, 21, .07, 0xffe9b0, 1.25); c.colliders.push({ x, z: 21, r: .5 }); }
+        b.box(4 + sx * (3.2 + len / 2), 1.8, 21, len, .09, .09, 0x8a8698); b.box(4 + sx * (3.2 + len / 2), .3, 21, len, .09, .09, 0x8a8698); }
+      /* the edges of the garden: clipped hedges with fairy lights, so the map never just stops */
+      { const HG = 0x1f6a48, [X0, X1, Z0, Z1] = [-23.2, 9.1, -34.1, 25.9], lit = [0xff7ad0, 0x7ad8ff, 0xffe27a, 0x9aff9a];
+        b.box(X0, 0, (Z0 + Z1) / 2, .9, 1.3, Z1 - Z0, HG); b.box(X1, 0, (Z0 + Z1) / 2, .9, 1.3, Z1 - Z0, HG); b.box((X0 + X1) / 2, 0, Z0, X1 - X0, 1.5, .9, HG); b.box((X0 + X1) / 2, 0, Z1, X1 - X0, .5, .9, HG);
+        for (let z = Z0 + 1, k = 0; z < Z1; z += 2.4, k++) { b.dot(X0 + .3, 1.36, z, .08, lit[k % 4], 1.25); b.dot(X1 - .3, 1.36, z + 1.2, .08, lit[(k + 2) % 4], 1.25); }
+        for (let x = X0 + 1, k = 0; x < X1; x += 2.4, k++) { b.dot(x, 1.56, Z0 + .3, .08, lit[(k + 1) % 4], 1.25); b.dot(x + 1.2, .56, Z1 - .3, .07, lit[(k + 3) % 4], 1.25); } }
       b.box(4, 3.5, 21, 5.4, .12, .2, 0x24222c); for (let k = 0; k <= 10; k++) { const t = k / 10 * Math.PI; b.dot(4 + Math.cos(t) * 2.5, 3.6 + Math.sin(t) * 1, 21.1, .07, 0xfff2c8, 1.25); }
       sign('LIGHTSCAPE', 4, 4.1, 21.14, 3.6, .7, { bg: '#1a1f5c', fg: '#ffe27a', border: '#ffe27a', glow: true });
       b.box(8, 0, 23.4, 1.8, 2.2, 1.6, 0x2f6a58); b.box(8, 2.2, 23.4, 2.2, .16, 2, 0xf2efe6); b.box(7.08, 1, 23.4, .06, .8, 1, 0xffe9b0, 0, 1.15); sign('TICKETS', 7.06, 2, 23.4, 1.4, .34, { bg: '#f2efe6', fg: '#1f5a35', border: '#1f5a35', ry: -Math.PI / 2 });
@@ -224,17 +237,18 @@ export const LEVELS = [
     } },
 
   /* ───────────── 3 · METAH'S WEDDING — a garden ceremony in Portland ───────────── */
-  { id: 'metah', tint: 0xd0ccf6, shot: [0, .4], prop: 'toast', caption: 'a slow dance by the lake',
+  { id: 'metah', tint: 0xd0ccf6, shot: [0, 2.6], prop: 'bouquet', caption: 'we set the whole thing up',
     outfit: { him: { top: 0x2a2a33, legs: 0x2a2a33, tie: 0xc9b6e6 }, her: { top: 0xf2c9c2, dots: 0xd9628a } },
-    kicker: 'August 24, 2024 · Portland, Oregon', title: "Metah's Wedding", sub: 'a white tent, a lake, a bathroom up a hill.',
-    game: 'dance', icon: '❀', stars: [25, 50, 80],
-    how: 'A slow dance on the lawn by the lake. You dance together: one of you leads a move, the other answers it on the next beat.\nWhen it is your lead, pick any move as the ring closes. When you follow, copy the move in the bubble as the ring closes.\n◀ ▶ step · ▼ dip · A when it says together',
-    P: { time: 46, bpm: 112, moves: ['LEFT', 'RIGHT', 'DOWN', 'A'], at: [0, 1.4], cam: [0, 4.2, 11.6, 0, 2.5, 0], col: 0xff9ab8 },
+    kicker: 'August 24, 2024 · Portland, Oregon', title: "Metah's Wedding", sub: 'a white tent, a lake, and a lot of setting up.',
+    game: 'setup', icon: '❀', stars: [20, 40, 65],
+    how: 'Guests arrive in an hour and nothing is set up.\nFLOWERS: take stems from the buckets and lay them on the bench. When the bench matches a ticket, press A three times to tie it, then carry the bouquet to that table.\nCHAIRS: carry them from the stack to the markers by the aisle.\nA take / set down · B dash, or toss what you hold',
+    P: { time: 80, col: 0xff9ab8, bounds: [-12.6, 12.6, -3.3, 6.2], cols: [0xff5f8f, 0xffffff, 0xb08af4], tables: [[-7.4, -1.6], [7.6, -1.6], [-10.4, 2.2]], bench: [3.4, 5], stack: [10.8, 3.6],
+      buckets: [[-4.6, 5.3, 0], [-3.2, 5.3, 1], [-1.8, 5.3, 2]], spots: [-1, 1].flatMap((sx) => [0, 1].flatMap((r) => [0, 1].map((k) => [sx * (1.7 + k * 1.05), -1.5 + r * 1.3, Math.PI]))) },
     build(b, c) {
       sky(0x06071e, 0x1a1c58, 0x141640, 700); lights(0x8088dc, 0x2a4a3c, 1.5, 0xffd8b0, 1.15, -5, 10, 7); fog(0x141640, 34, 110); orb(-50, 44, -120, 6, 0xe8ecff, 1.2);
       turf(200, 200, 0x2c6a4c);                                                                                               // the big lawn: the reception is right here, next to the lake
       /* the lake, straight ahead, with the moon on it */
-      b.box(0, .02, -52, 240, .04, 84, 0x223a8c); b.box(0, .03, -9.9, 240, .05, .9, 0x7a7460);
+      b.water(() => b.box(0, .02, -52, 240, .04, 84, 0x223a8c)); b.box(0, .03, -9.9, 240, .05, .9, 0x7a7460);
       for (let k = 0; k < 16; k++) b.box(-9 - k * 2.1 + Math.sin(k * 2.1) * 1.4, .05, -13 - k * 4.4, 1.6 - k * .05, .02, .16, 0xdfe6ff, 0, 1.1);
       for (const [x, z, r2] of [[40, -108, 26], [86, -100, 22], [-84, -104, 24], [0, -116, 20]]) b.ball(x, -8, z, r2, 0x14302e, 0, .45);      // the far shore
       /* one side: a giant hill */
@@ -252,14 +266,21 @@ export const LEVELS = [
       b.cyl(0, 2.7, TZ, 4.9, 1.9, 0xffffff, .001, 4); b.ball(0, 4.65, TZ, .14, 0xffe9b0, 1.25);
       for (const sz of [-1, 1]) b.box(0, 2.42, TZ + sz * 2.3, 6.8, .34, .06, 0xf2efe6); for (const sx of [-1, 1]) b.box(sx * 3.3, 2.42, TZ, .06, .34, 4.7, 0xf2efe6);
       for (let k = 0; k <= 12; k++) b.dot(-3.3 + k * .55, 2.34, TZ + 2.36, .06, 0xffe9b0, 1.25);
-      b.box(0, .01, TZ + 3.4, 1.6, .03, 6.6, 0xf6ecd8);                                                                          // the aisle runner, out of the tent and onto the lawn
+      b.box(0, .01, TZ + 4, 1.6, .03, 7.8, 0xf6ecd8);                                                                          // the aisle runner, out of the tent and onto the lawn
       b.box(-1.1, 0, TZ - 1.7, .12, 2.1, .12, 0xffffff); b.box(1.1, 0, TZ - 1.7, .12, 2.1, .12, 0xffffff); b.box(0, 2.1, TZ - 1.7, 2.4, .14, .14, 0xffffff);   // a small arch at the back of it, the lake behind
       for (let i = 0; i < 7; i++) b.ball(-1.05 + i * .35, 2.26 + Math.sin(i * 1.3) * .1, TZ - 1.62, .2, [0xff9ab8, 0xffffff, 0xd9628a, 0x8fbf7a][i % 4]);
-      person(3, 0, TZ - 1.2, 0, 0, { top: 0x2a2a33 });
-      let n = 0; for (const sx of [-1, 1]) for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) { const x = sx * (1.5 + k * .95), z = TZ + .9 - r * 1.1; chair(b, x, z, Math.PI); if ((n++ * 7) % 4) person(n, x, z + .05, Math.PI); }
       /* the reception: round tables on the lawn, lights strung from the tent out over them */
-      [[-7.4, -2.2], [7.6, -2], [-10.4, 1.2]].forEach(([x, z], i) => { b.cyl(x, 0, z, .12, .72, 0x8a8a96, 1, 6); b.cyl(x, .72, z, 1, .07, 0xf6f2ea, 1, 12); b.cyl(x, .5, z, 1.02, .22, 0xe8e2d6, 1, 12); b.cyl(x, .79, z, .1, .2, 0xff9ab8, .7, 6); b.dot(x + .3, .9, z + .1, .06, 0xffe9b0, 1.25);
-        person(20 + i * 3, x - .9, z - .7, .6); person(21 + i * 3, x + .95, z - .55, -.7); if (i % 2) person(22 + i * 3, x, z - 1.15, 0); });
+      const Q = c.P; c.spawn = { x: 0, z: 2.6 };
+      ropeLine(b, -13.2, 13.2, -3.9, 6.8);
+      Q.tables.forEach(([x, z], i) => { b.cyl(x, 0, z, .12, .72, 0x8a8a96, 1, 6); b.cyl(x, .72, z, 1, .07, 0xf6f2ea, 1, 12); b.cyl(x, .5, z, 1.02, .22, 0xe8e2d6, 1, 12); b.dot(x, .86, z, .07, 0xffe9b0, 1.25); c.colliders.push({ x, z, r: 1.05 });
+        b.cyl(x + 1.25, 0, z - .5, .04, 1.5, 0xfff6e6, 1, 5); sign(String(i + 1), x + 1.25, 1.5, z - .5, .5, .5, { bg: '#fff6e6', fg: '#2a1f5c', border: '#2a1f5c' }); });
+      /* the work: three buckets of stems, the arranging bench, a stack of chairs, and markers where the chairs go */
+      Q.buckets.forEach(([x, z, k]) => { b.cyl(x, 0, z, .34, .55, 0x8a94a8, 1.15, 10); b.cyl(x, .5, z, .36, .06, 0x3a7a56, 1, 10); for (let j = 0; j < 6; j++) { const a = j * 1.05; b.cyl(x + Math.cos(a) * .18, .5, z + Math.sin(a) * .18, .025, .4, 0x4fae6a, 1, 4); b.ball(x + Math.cos(a) * .2, .98 + (j % 2) * .1, z + Math.sin(a) * .2, .13, Q.cols[k], .8); } c.colliders.push({ x, z, r: .4 }); });
+      const [bx, bz] = Q.bench; b.box(bx, 0, bz, 2.6, .78, 1, 0x8a6a4a); b.box(bx, .78, bz, 2.8, .08, 1.15, 0xc8a070); b.box(bx + 1, .86, bz + .2, .5, .05, .3, 0xd9628a); b.cyl(bx - 1.05, .86, bz + .25, .09, .16, 0xf2efe6, 1, 8); for (const dx of [-.7, .7]) c.colliders.push({ x: bx + dx, z: bz, r: .7 });
+      sign('FLOWERS', bx, .42, bz + .52, 1.7, .4, { bg: '#fff6e6', fg: '#d9628a', border: '#d9628a' });
+      const [kx, kz] = Q.stack; for (let j = 0; j < 5; j++) { b.box(kx, j * .14, kz, .5, .1, .5, 0xffffff); b.box(kx + .22, j * .14, kz, .06, .62, .5, 0xf2efe6, 0, 0, 0, .12); } c.colliders.push({ x: kx, z: kz, r: .55 });
+      for (const [x, z] of Q.spots) { b.box(x, .012, z, .56, .012, .56, 0xfff6e6); b.box(x, .014, z, .44, .012, .44, 0x2c6a4c); b.dot(x, .08, z, .05, 0xffe9b0, 1.2); }
+      for (const sx of [-1, 1]) c.colliders.push({ x: sx * 10.5, z: -1.2, r: .15 });
       b.box(-5.6, 0, -4.6, 2.4, .8, .8, 0xf6f2ea); for (let k = 0; k < 5; k++) b.cyl(-6.5 + k * .45, .8, -4.6, .09, .24, [0xffd27a, 0xff9ab8, 0xc9b6e6][k % 3], .8, 6);   // the drinks table
       for (const sx of [-1, 1]) { b.cyl(sx * 10.5, 0, -1.2, .08, 4.2, 0xfff6e6, 1, 6); stringLights(b, sx * 3.3, TZ + 2.3, sx * 10.5, -1.2, 3.4, [0xffd27a, 0xffffff], 12, .8); }
       stringLights(b, -10.5, -1.2, 10.5, -1.2, 4.2, [0xffd27a, 0xffffff, 0xff9ab8], 22, 1.2);
@@ -268,10 +289,11 @@ export const LEVELS = [
     } },
 
   /* ───────────── 4 · ANTHONY & NICKA'S WEDDING — the reception ───────────── */
-  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024 · The Hampton Maid', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. no regrets.',
-    game: 'dance', icon: '♪', stars: [25, 50, 80],
-    how: 'Own the dance floor, together. One of you leads a move, the other answers it on the next beat, and the lead swaps.\nYour lead: pick any move as the ring closes. Following: copy the move in the bubble as the ring closes.\n◀ ▶ step · ▲ spin · ▼ dip · A jump',
-    P: { time: 48, bpm: 112, at: [0, -2.4], cam: [0, 4.6, 10.4, 0, 3.1, -2.4], col: 0xffd77e },
+  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024 · The Hampton Maid', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. open bar.',
+    game: 'bar', icon: '◆', stars: [30, 50, 75],
+    how: 'Cocktail hour, and you two are somehow behind the bar.\nEach order shows ice, a bottle colour and a garnish, ringed in the colour of the guest who wants it.\nTake a GLASS, add ICE, HOLD A at the bottle and let go in the green, add the GARNISH, walk it over.\nSTICK walk · A use · HOLD A pour · B pour out, or dash',
+    P: { time: 75, col: 0xffd77e, bounds: [-10.4, 10.4, -6.9, 5.6], cols: [0xff7a3a, 0xbfe8ff, 0xc8862a], gcols: [0x7ad84a, 0xff9a2a], spotCols: [0xff5f8f, 0x4ab8ff, 0xffd23a, 0x6ad87a, 0xb08af4, 0xff9a4a],
+      glasses: [-8.8, 3.6], ice: [-3.6, 4.8], bottles: [[9.7, .8, 0], [9.7, 2.4, 1], [9.7, 4, 2]], garnish: [[2.2, 4.8, 0], [4.8, 4.8, 1]], spots: [[-3.2, -5], [0, -5.7], [3.2, -5], [-3.6, -1.9], [3.6, -1.9], [0, -3.2]] },
     build(b, c) {
       sky(0x07061e, 0x221a5c, 0x181244, 700); lights(0x8c82dc, 0x2a4a3e, 1.55, 0xffcca8, 1.3, 3, 8, 6); fog(0x181244, 30, 96);
       island(b, 26, 0x2a6a50, { woods: 0x1a4a3a, hills: 0 });                                                               // The Hampton Maid, Hampton Bays: flat lawn, no hills out east
@@ -311,6 +333,14 @@ export const LEVELS = [
       for (const sx of [-1, 1]) { b.cyl(sx * 6.2, 0, 2.4, .09, 4.2, TRIM, 1, 6); stringLights(b, sx * 3.6, TZ + 3.6, sx * 6.2, 2.4, 3.6, [WARM, 0xffffff], 14, .7); stringLights(b, sx * 3.6, TZ + 3.6, -sx * 6.2, 2.4, 3.9, [WARM, 0xffffff], 18, 1); }
       b.box(0, 0, -8.6, 3.4, 1, 1, 0x2a2a33); for (const sx of [-1, 1]) { b.box(sx * 2.6, 0, -8.6, 1, 2, .9, 0x1c1a24); b.cyl(sx * 2.6, 1.3, -8.14, .32, .04, 0x55555f, 1, 10); }                                      // DJ booth + speakers
       sign('A ♥ N', 0, 1.25, -8.06, 2.2, .8, { bg: '#2a1f5c', fg: '#ffd77e', border: '#ffd77e', glow: true });
+      /* the bar, spread round the lawn so there is running to do: glasses, ice, three bottles on the counter, two garnishes */
+      { const P = c.P, W = 0xfff6e6, [gx, gz] = P.glasses, [ix, iz] = P.ice;
+        b.box(gx, 0, gz, 1.5, .8, 1, 0x8a6a4a); for (let k = 0; k < 6; k++) b.cyl(gx - .5 + (k % 3) * .5, .8, gz - .2 + (k > 2 ? .42 : 0), .1, .3, 0xdff4ff, 1.4, 6, .5); sign('GLASSES', gx, .42, gz + .52, 1.3, .34, { bg: '#fff6e6', fg: '#2c3a4a', border: '#2c3a4a' }); c.colliders.push({ x: gx, z: gz, r: .85 });
+        b.cyl(ix, 0, iz, .7, .7, 0x9aa4b0, 1.1, 10); for (let k = 0; k < 7; k++) b.box(ix + Math.cos(k * 2.4) * .34, .66 + (k % 2) * .1, iz + Math.sin(k * 2.4) * .34, .22, .2, .22, 0xdff4ff, k, .6); sign('ICE', ix, .3, iz + .74, .8, .32, { bg: '#fff6e6', fg: '#2c3a4a', border: '#2c3a4a' }); c.colliders.push({ x: ix, z: iz, r: .8 });
+        b.box(9.9, 0, 2.4, 1, 1, 4.6, 0x6a4a30); b.box(9.9, 1, 2.4, 1.2, .08, 4.8, W); for (const [x, z, k] of P.bottles) { b.cyl(x, 1.08, z, .17, .5, P.cols[k], 1, 8, .7); b.cyl(x, 1.58, z, .07, .26, P.cols[k], 1, 6, .7); b.dot(x - .62, .5, z, .16, P.cols[k], 1.2); c.colliders.push({ x: 9.9, z, r: .75 }); }
+        for (const [x, z, k] of P.garnish) { b.cyl(x, 0, z, .1, .8, W, 1, 6); b.cyl(x, .8, z, .5, .16, W, 1.25, 10); for (let j = 0; j < 5; j++) b.ball(x + Math.cos(j * 1.257) * .24, 1, z + Math.sin(j * 1.257) * .24, .15, P.gcols[k], .6); c.colliders.push({ x, z, r: .6 }); }
+        for (const sx of [-1, 1]) c.colliders.push({ x: sx * 8.6, z: -3.4, r: 1.45 }, { x: sx * 7.2, z: -2.6, r: .4 }, { x: sx * 9.4, z: -1.9, r: .4 }, { x: sx * 6.2, z: 2.4, r: .2 });
+        ropeLine(b, -11, 11, -7.5, 6.2); c.spawn = { x: 0, z: 2.4 }; }
       person(1, 0, -9.5, 0);
       let n = 0; for (const [x, z] of [[-8.4, -9.6], [-1.8, -12.8], [3.2, -13.2], [8, -12.4]]) { roundTable(b, x, z); person(n++ + 2, x - 1.25, z + .5, 1.2); person(n++ + 5, x + 1.25, z + .5, -1.2); }
       for (const sx of [-1, 1]) { roundTable(b, sx * 8.6, -3.4); person(n++ + 2, sx * 7.2, -2.6, sx > 0 ? -1.2 : 1.2); person(n++ + 5, sx * 9.4, -1.9, sx > 0 ? -2 : 2); }
@@ -324,9 +354,10 @@ export const LEVELS = [
   /* ───────────── 6 · NOAH & CHLOE'S WEDDING — the reason for the trip: a mansion on the bayou, a brass band ───────────── */
   { id: 'noahchloe', tint: 0xd0ccf6, shot: [0, .6], prop: 'toast', caption: 'the reason we came', outfit: { him: { top: 0x2a2a33, tie: 0x4fae6a }, her: { top: 0x3fb8a8, dots: 0xfff2a8, collar: 0xffffff } },
     kicker: 'April 2025 · New Orleans', title: "Noah & Chloe's Wedding", sub: 'a mansion on the bayou. the whole reason we went.',
-    game: 'dance', icon: '♫', stars: [25, 50, 80],
-    how: 'A mansion on the bayou and a brass band that will not slow down.\nYour lead: pick any move as the ring closes. Following: copy the move in the bubble as the ring closes.\n◀ ▶ step · ▲ spin · ▼ dip · A jump',
-    P: { time: 48, bpm: 120, at: [0, -1.6], cam: [0, 4.6, 11.2, 0, 3.1, -1.6], col: 0xffd27a },
+    game: 'parade', icon: '☂', stars: [60, 130, 220],
+    how: 'A second line: you lead, everybody follows.\nWalk up to guests and they fall in behind you. Lead the line into the gold ring by the band and they all pile onto the floor.\nA longer line is worth much more, but walk through it and it breaks.\nSTICK walk · A whistle guests over · B dash',
+    P: { time: 60, col: 0xffd27a, bounds: [-11.4, 7.1, -6.4, 5.8], band: [-3.6, -4.6], guests: 14,
+      homes: [[-9.5, 4.2], [-5, 4.6], [-1, 4.8], [3, 4.4], [5.8, 3.2], [5.6, .9], [2.6, -4.6], [-.6, -1.4], [1.8, 1.4], [-3.6, 1.8], [-10.2, -4.6], [-10.5, -1], [-5.2, -.4], [3.2, -1.4], [.4, -5.2], [5.9, -4.9]] },
     build(b, c) {
       sky(0x07061e, 0x1c2258, 0x141a40, 600); lights(0x8c8adc, 0x2a4a3e, 1.55, 0xffcca8, 1.3, 3, 8, 6); fog(0x141a40, 30, 90);
       island(b, 26, 0x275c42, { woods: 0x1a4a3a, hills: 0 });
@@ -348,7 +379,7 @@ export const LEVELS = [
       b.cyl(-13.4, 0, -9.6, .75, 3, BARK, .7, 8); for (const [x, y, z, r] of [[-13.4, 4.6, -9.6, 3.2], [-10.9, 4.1, -9, 2.2], [-15.6, 4.2, -10.6, 2.4], [-12.6, 5.4, -11.4, 2.4]]) { b.ball(x, y, z, r, 0x1f5a3c, 0, .6); moss(x, y - r * .3, z, 6, r); }
       /* the bayou: still dark water, cypress standing in it, a dock with lanterns */
       const BX = 7.6;
-      b.box(BX + 30, .02, -22, 60, .04, 70, 0x1c5a6e); b.box(BX + .2, .03, -22, .7, .05, 70, 0x3a7a56);
+      b.water(() => b.box(BX + 30, .02, -22, 60, .04, 70, 0x1c5a6e)); b.box(BX + .2, .03, -22, .7, .05, 70, 0x3a7a56);
       orb(30, 17, -62, 3.2, 0xfff2c8); for (let k = 0; k < 11; k++) b.box(BX + 9.5 - k * .5 + (k % 3) * .7, .05, -30 + k * 2.4, 2.6 - (k % 4) * .5, .02, .22, 0xcfe0ff, 0, .75);   // the moon, and its trail on the water
       for (let k = 0; k < 16; k++) { const x = BX + 1.2 + (k * 2.7) % 9, z = -1.5 - k * 1.9; b.cyl(x, .05, z, .34, .02, 0x3f9a52, 1, 7); if (k % 3 === 0) b.ball(x + .1, .14, z, .12, 0xff9ab8, .3); }
       for (const [x, z, h] of [[BX + 3.4, -15.5, 6.4], [BX + 7.4, -11, 5.6], [BX + 5.6, -21.5, 7], [BX + 10.6, -17.5, 6], [BX + 1.6, -24.5, 6.6], [BX + 12, -7, 5.2]]) {
@@ -369,6 +400,9 @@ export const LEVELS = [
       let n = 0; for (const [x, z, sx] of [[-7.4, -2.6, -1], [-8.4, 1, -1], [5.9, -1.8, 1]]) { roundTable(b, x, z); person(n++ + 12, x - sx * 1, z - .9, sx > 0 ? -1.2 : 1.2); person(n++ + 15, x + sx * .3, z - 1.3, sx > 0 ? -.6 : .6); }
       for (const [x, z, f] of [[-1.6, -9.6, .2], [1.2, -9.8, -.1], [3.4, -9, -.3], [BX + 3.4, -5.4, -1.4, .46], [5.4, -7.4, -.6]]) person(n++ + 20, x, z, f, x > BX ? .46 : 0);
       b.box(5.2, 0, -10.6, 2.2, .8, .8, 0xfff6e6); for (let k = 0; k < 6; k++) b.ball(4.5 + k * .28, .92, -10.6, .11, 0xf2e6c8);                                                  // a table of beignets, obviously
+      { const [gx, gz] = c.P.band; b.cyl(gx, .06, gz, 2.3, .03, 0xffd23a, 1, 28, .9); b.cyl(gx, .07, gz, 2, .03, 0x7a5236, 1, 28); for (let k = 0; k < 12; k++) b.dot(gx + Math.cos(k * .524) * 2.15, .16, gz + Math.sin(k * .524) * 2.15, .09, k % 2 ? 0xffd23a : 0xb04ad9, 1.25);      // where the parade ends: a gold ring in front of the band
+        for (const [x, z] of [[-7.4, -2.6], [-8.4, 1], [5.9, -1.8]]) c.colliders.push({ x, z, r: 1.5 }); for (const sx of [-1, 1]) c.colliders.push({ x: sx * 6.4, z: 3.6, r: .2 });
+        ropeLine(b, -12, 7.8, -7, 6.4, 'e'); c.spawn = { x: 0, z: 3 }; }
       c.amb.push(ambient({ n: 70, col: 0xc8ff7a, size: .1, area: 14, h: 5 }));
     } },
 
@@ -386,12 +420,12 @@ export const LEVELS = [
       b.box(0, -.5, 5.3, 44, .5, 7.4, DECK); b.box(0, -.5, -7.5, 44, .5, 3, DECK); for (const sx of [-1, 1]) b.box(sx * 14.8, -.5, -2.2, 14.4, .5, 7.6, DECK);
       for (let x = -21; x <= 21; x += 3) { b.box(x, .001, 5.3, .04, .01, 7.4, 0xc8c0b0); b.box(x, .001, -7.5, .04, .01, 3, 0xc8c0b0); if (Math.abs(x) > 8) b.box(x, .001, -2.2, .04, .01, 7.6, 0xc8c0b0); }
       for (const z of [-8, 4, 7]) b.box(0, .001, z, 44, .01, .04, 0xc8c0b0); for (const z of [-5, -2, 1]) for (const sx of [-1, 1]) b.box(sx * 15, .001, z, 14, .01, .04, 0xc8c0b0);
-      b.box(0, -.72, -2.2, 15.2, .5, 7.6, 0x38bcd8); for (let k = 0; k < 9; k++) b.box(-6 + (k * 5.3) % 12.4, -.215, -5.2 + (k * 2.9) % 6, 1.6 + (k % 3) * .7, .005, .1, 0x9fe8ff);
+      b.water(() => b.box(0, -.72, -2.2, 15.2, .5, 7.6, 0x38bcd8)); for (let k = 0; k < 9; k++) b.box(-6 + (k * 5.3) % 12.4, -.215, -5.2 + (k * 2.9) % 6, 1.6 + (k % 3) * .7, .005, .1, 0x9fe8ff);
       for (const sz of [-1, 1]) b.box(0, 0, -2.2 + sz * 3.95, 16, .06, .4, COPE); for (const sx of [-1, 1]) b.box(sx * 7.8, 0, -2.2, .4, .06, 8.3, COPE);
       for (const sx of [-1, 1]) for (const dz of [-.25, .25]) { b.cyl(sx * 6.4, -.2, 1.5 + dz, .04, 1.1, 0xc8ccd4, 1, 6); }                                                       // ladder rails
       /* glass rail, a strip of lawn, then the harbour and Manhattan */
       for (let k = -7; k <= 7; k++) b.cyl(k * 3, 0, -8.9, .05, 1, 0xc8ccd4, 1, 6); b.box(0, 1, -8.9, 42.2, .05, .08, 0xc8ccd4); b.box(0, .1, -8.9, 42, .8, .03, 0xdff2fa);
-      b.box(0, -.5, -11.5, 120, .46, 5, 0x5aa860); b.box(0, -.5, -14.2, 120, .5, .6, 0x9a9488); b.box(0, -.9, -80, 400, .5, 132, 0x3a7ab8);
+      b.box(0, -.5, -11.5, 120, .46, 5, 0x5aa860); b.box(0, -.5, -14.2, 120, .5, .6, 0x9a9488); b.water(() => b.box(0, -.9, -80, 400, .5, 132, 0x3a7ab8));
       let q = 5; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 34; i++) { const x = -62 + i * 3.7 + r() * 1.2, h = 9 + r() * 20 * (1 - Math.abs(i - 15) / 24), w = 2.2 + r() * 2; b.box(x, -.6, -92 - r() * 10, w, h, w, [0x8fa6c4, 0x9cb2cc, 0x7f98b8, 0xa8bcd4][i % 4]); if (i % 5 === 2) b.box(x, h - .6, -93, w * .5, 2 + r() * 3, w * .5, 0x8fa6c4); }
       b.cyl(-14, -.6, -90, 3, 34, 0x9cc0dc, .45, 4); b.cyl(-14, 33.4, -90, .14, 9, 0xd8e4f0, .3, 4);                                                                            // the tall one, with its spire
@@ -429,7 +463,7 @@ export const LEVELS = [
     build(b, c) {
       sky(0x5aa2e8, 0xffe8c8, 0xffe8c8); lights(0xdfeeff, 0x7a9a5a, 1.8, 0xfff0d0, 2.2, -4, 9, 5); fog(0xffe8d0, 40, 130); orb(30, 44, -100, 6, 0xfff0d0, 1.2);
       island(b, 12, 0x6fc25a, { edge: 'fence', woods: 0, hills: 0x5aa870 });
-      b.box(0, .015, -52, 160, .02, 80, 0x4a78d0); b.box(0, .02, -12.3, 160, .03, .9, 0xe8d8a8);                                // the lake and its shore
+      b.water(() => b.box(0, .015, -52, 160, .02, 80, 0x4a78d0)); b.box(0, .02, -12.3, 160, .03, .9, 0xe8d8a8);                                // the lake and its shore
       for (let i = 0; i < 9; i++) (i % 2 ? tree : pine)(b, (i < 5 ? -1 : 1) * (15 + (i % 5) * 3.4), 4 - (i % 5) * 4.2, 1.6 + (i % 3) * .5, 0x2f8a5c);
       b.box(0, .02, 0, 2, .03, 16, 0xe8d8b0); b.box(0, .021, 1, 16, .03, 2, 0xe8d8b0);                                          // crossing paths
       const hs = [[-6, -3.5, 0xf6e6c8], [6, -5, 0xc8e0f6], [-6.5, 5, 0xf6d0d8], [6.2, 5.2, 0xf6e6c8]];
@@ -460,7 +494,7 @@ export function titleScene(look1, look2) {
   stringLights(b, -1.8, -.2, 3.2, -1.4, 2.7, PARTY, 12, .7);
   b.box(.65, 0, 2.7, 1.7, .4, .5, WOOD); b.box(.65, .4, 2.5, 1.7, .5, .08, WOOD);                                               // their bench
   for (let i = 0; i < 12; i++) { const a = i * 2.1, r = 2.6 + (i % 4); b.dot(Math.cos(a) * r, .2, Math.sin(a) * r + 1, .07, PARTY[i % 4], 1.2); }
-  b.build();
+  b.build(world, [[-16, 16, -16, 16]]);
   const a = makeChar(look1), t = makeChar(look2); a.g.position.set(.25, 0, 3.3); t.g.position.set(1.05, 0, 3.3); a.face = .3; t.face = -.3; world.add(a.g, t.g);
   return { chars: [a, t], amb: ambient({ n: 80, col: 0xffe9a0, size: .12, area: 7, h: 5 }) };
 }

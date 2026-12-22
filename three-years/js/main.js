@@ -1,6 +1,7 @@
 // Three Years — flow: title → menu → (lobby) → level intro → play → memory card → finale.
 import { THREE, $, world, renderer, clearWorld, killTweens, tween, wait, fade, Cam, Input, Sfx, Net, UI, Store, App, Diag, setMode, start, snapshot, bakeShadows, Music, rng, params, lerp } from './engine.js';
 import { Batch, makeChar, FX, prop, setTint } from './kit.js';
+import { time as lookTime } from './look.js';
 import { LEVELS, titleScene } from './levels.js';
 import * as GAMES from './games.js';
 import { SONGS } from './songs.js';
@@ -11,10 +12,10 @@ const stars = () => Store.get('stars', {});
 const starStr = (n) => '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>';
 const center = new THREE.Vector3();
 
-function common(dt, t) { for (const a of S.amb) { a.update(dt, t); if (a.pts && S.ctx && S.ctx.bounds) a.pts.position.set(Cam.look.x, 0, Cam.look.z); } FX.update(dt);   // on big maps the snow travels with the camera
+function common(dt, t) { lookTime.value = t % 3600; for (const a of S.amb) { a.update(dt, t); if (a.pts && S.ctx && S.ctx.bounds) a.pts.position.set(Cam.look.x, 0, Cam.look.z); } FX.update(dt);   // on big maps the snow travels with the camera
   if (S.ctx && S.ctx.storm) { if (Math.random() < dt * .22) { S.flash = 1; Sfx.noise(.5, .05, .15); } S.flash = Math.max(0, (S.flash || 0) - dt * 3.5); renderer.toneMappingExposure = 1.15 + S.flash * .22; } }
 function reset() { S.run++; killTweens(); if (S.game && S.game.dispose) S.game.dispose(); S.game = null; S.ctx = null; S.amb = []; clearWorld(); renderer.toneMappingExposure = 1.15;
-  UI.panel(null); UI.card(); UI.say(); UI.hud(false); UI.cine(false); UI.tapA = false; ['pick', 'hit', 'pos', 'score', 'ready', 'start', 'yes', 'fin', 'snap', 'glove', 'grab', 'drop', 'put', 'throw', 'del', 'mv', 'gd', 'bust', 'call', 'ans', 'ring', 'wall', 'dive'].forEach((k) => Net.off(k)); return S.run; }
+  UI.panel(null); UI.card(); UI.say(); UI.hud(false); UI.cine(false); UI.tapA = false; ['pick', 'hit', 'pos', 'score', 'ready', 'start', 'yes', 'fin', 'snap', 'glove', 'grab', 'drop', 'put', 'throw', 'del', 'mv', 'gd', 'bust', 'call', 'ans', 'ring', 'wall', 'dive', 'catch', 'sb', 'sm', 'so', 'sc', 'sh', 'bs', 'bh', 'pj', 'px', 'pk'].forEach((k) => Net.off(k)); return S.run; }
 
 /* ───────── title ───────── */
 async function title(first) {
@@ -130,7 +131,8 @@ async function play(i, seed) {
   Net.on('pos', (d) => { Object.assign(net, d); net.has = true; }); Net.on('score', (n) => { S.theirs = n; UI.score(mine + S.theirs, L.icon, ctx.mult); });
   Net.on('ready', () => { S.theirReady = true; });
   Music.play(SONGS[L.id]);
-  const b = new Batch(); L.build(b, ctx); b.build(); S.amb = ctx.amb; bakeShadows();
+  const pb = L.P.bounds, lit = L.lit || [pb ? [pb[0] - 9, pb[1] + 9, pb[2] - 13, pb[3] + 5] : [-22, 22, -26, 16]];      // the areas that get baked shadows and light
+  const b = new Batch(L.lit ? [...L.lit, ...(L.zones || [])] : null); L.build(b, ctx); b.build(world, lit); S.amb = ctx.amb; bakeShadows();
   me.g.position.set(ctx.spawn.x, 0, ctx.spawn.z); pal.g.position.set(ctx.spawn.x + 1.2, 0, ctx.spawn.z + .6); me.face = pal.face = Math.PI; world.add(me.g, pal.g);
   const game = S.game = GAMES[L.game](ctx);
 

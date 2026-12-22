@@ -42,13 +42,19 @@ export const camera = new THREE.PerspectiveCamera(45, 4 / 3, 0.5, 400);
 export const world = new THREE.Group(); world.name = 'world';
 scene.add(world);
 
+/* if a phone cannot keep up, trade looks for speed: lower resolution first, then no grass or halos. it only ever steps down */
+const STEPS = [1, .85, .7, .6];
+export const Quality = { step: 0, sum: 0, n: 0,
+  tick(ms) { if (ms > 200 || document.hidden) return; this.sum += ms; if (++this.n < 90) return; const avg = this.sum / this.n; this.sum = this.n = 0;      // long gaps are loading or a hidden tab, not slowness
+    if (avg > 27 && this.step < STEPS.length - 1) { this.step++; resize(true); } },
+  apply() { if (this.step >= 2) for (const o of world.children) if (o.name === 'grass' || o.name === 'halos') o.visible = false; } };
 const fadeEl = $('#fade'); let fadeV = 0;
 let lastW = 0, lastH = 0;
 function resize(force) {
   const w = screenEl.clientWidth, h = screenEl.clientHeight;
   if (!w || !h || (!force && w === lastW && h === lastH)) return;                 // never reallocate the canvas for a no-op resize
   lastW = w; lastH = h;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, safe ? 1 : isMobile ? 1.5 : 2)); renderer.setSize(w, h, false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, safe ? 1 : isMobile ? 1.5 : 2) * STEPS[Quality.step]); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = camera.aspect < 1.2 ? 54 : 44; camera.updateProjectionMatrix();
 }
 new ResizeObserver(() => resize()).observe(screenEl);
@@ -376,7 +382,7 @@ function report(e) { console.error('[three-years]', e); Diag.add('error', (e && 
 addEventListener('error', (e) => report(e.error || e.message)); addEventListener('unhandledrejection', (e) => report(e.reason));
 export function start() {
   loop = (ms) => {
-    const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; App.t += dt;
+    const dt = Math.min(.05, (ms - last) / 1000 || .016); Quality.tick(ms - last); Quality.apply(); last = ms; App.t += dt;
     Input.refreshAxis();
     // one bad frame must never freeze the game: catch, report on screen, keep drawing
     try {

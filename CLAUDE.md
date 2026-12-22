@@ -18,9 +18,12 @@ Read `instructions.md`. It defines the graphics style and lists rules that came 
 - `three-years/config.js`: names, character looks, the ending text. Personal content lives here and in `js/levels.js`.
 - `three-years/js/levels.js`: the levels (set dressing and parameters).
 - `three-years/js/games.js`: the game modes (`explore`, `heist`, `collect`, `catcher`, `runner`).
+- `three-years/js/setup.js`: the wedding setup game used by Metah's wedding (`setup`): flower tickets, a bench, bouquets, chairs.
 - `three-years/js/swim.js`: the three swimming games used by the spa level (`swim`).
-- `three-years/js/dance.js`: the couples dance used by every wedding level (`dance`).
+- `three-years/js/party.js`: the other two weddings: cocktail hour (`bar`) and the second line parade (`parade`).
+- `three-years/js/dance.js`: the couples dance (`dance`). No level uses it now; kept in case.
 - `three-years/js/nola.js`: the New Orleans level and its `errands` mode (hotel room, French Quarter, Hilton pitch, airboat races, steamboat), all in one file.
+- `three-years/js/look.js`: the light and materials: baked shadows and light pools, water, grass, halos. Read section 10b of `instructions.md` first.
 - `three-years/js/kit.js`: sprites, the `Batch` mesh builder, object models, signs.
 - `three-years/js/engine.js`: renderer, input, audio and music, networking, UI.
 

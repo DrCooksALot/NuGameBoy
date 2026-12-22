@@ -4,6 +4,8 @@ import { THREE, world, Input, Cam, UI, Sfx, Music, rumble, clamp, lerp } from '.
 import { SONGS } from './songs.js';
 import { items, FX, makeChar, Batch } from './kit.js';
 export { dance } from './dance.js';        // every wedding: a couples dance
+export { setup } from './setup.js';        // Metah's wedding: flowers and chairs, kitchen-chaos style
+export { bar, parade } from './party.js';   // the other two weddings: cocktail hour, and a second line
 export { swim } from './swim.js';          // the spa: three swimming games in one pool
 export { errands } from './nola.js';      // New Orleans has its own mechanic, kept beside its level
 
@@ -136,7 +138,7 @@ export function explore(ctx) {
       if (ctx.twoP) ctx.palNet(dt); else follow(pal, p.x, p.z, dt);
       for (const c of couples) { if (c !== chosen) { c.a.anim(dt, 0); c.b.anim(dt, 0); } }
       if (chosen) { const l = leader.g.position; follow(chosen.a, l.x, l.z, dt, 2.2, 5.6); follow(chosen.b, chosen.a.g.position.x, chosen.a.g.position.z, dt, .9, 5.8);
-        if (leader === me && !say && Math.hypot(g.x - p.x, g.z - p.z) < 1.5 && Math.hypot(g.x - chosen.a.g.position.x, g.z - chosen.a.g.position.z) < 5) finish(true); }
+        if (leader === me && !say && Math.hypot(g.x - p.x, g.z - p.z) < 2 && Math.hypot(g.x - chosen.a.g.position.x, g.z - chosen.a.g.position.z) < 6.5) finish(true); }
       for (let i = 0; i < shots.length; i++) { const s = shots[i]; if (!s.done) marks.set(i, s.x, .06, s.z, 1 + Math.abs(Math.sin(t * 2.6 + i)) * .35, t * .6); }
       marks.flush();
       if (gloveOn) { glove.set(0, gl[0], .5 + Math.sin(t * 3) * .12, gl[1], 1.5, t * 2); glove.flush();
@@ -165,6 +167,7 @@ function steer(ctx, ch, tx, tz, dt, speed, gap = .3) {          // walk a non-pl
   for (const c of ctx.colliders) { if (c.soft) continue; const ex = p.x - c.x, ez = p.z - c.z, dd = Math.hypot(ex, ez), m = c.r + .35; if (dd < m && dd > .001) { p.x = c.x + ex / dd * m + (-ez / dd) * st * .6; p.z = c.z + ez / dd * m + (ex / dd) * st * .6; } }
   const B = ctx.bounds; p.x = clamp(p.x, B[0], B[1]); p.z = clamp(p.z, B[2], B[3]); ch.anim(dt, .9); return false;
 }
+const GRAV = 14, LIFT = 4.6;
 export function heist(ctx) {
   const P = ctx.P, me = ctx.me, pal = ctx.pal, B = ctx.bounds = P.bounds, V = P.van, CAP = P.cap, objs = [], hand = { me: null, pal: null };
   const inVan = (x, z) => x > V[0] && x < V[1] && z > V[2] && z < V[3];
@@ -192,7 +195,8 @@ export function heist(ctx) {
   ctx.on('grab', (id) => { const o = objs[id]; if (!o || o.gone) return; if (o.held === 'me') { if (ctx.isHost) { ctx.send('grab', id); return; } hand.me = null; o.held = null; } take(o, 'pal'); });       // both grabbed at once: the host keeps it
   ctx.on('drop', ([id, x, z]) => { const o = objs[id]; if (!o) return; if (o.held === 'pal') hand.pal = null; o.held = null; o.fly = 0; o.x = x; o.z = z; o.y = 0; o.owner = 'pal'; });
   ctx.on('put', ([id, bid]) => { const o = objs[id], bx = objs[bid]; if (o && bx && !o.box) putIn(o, bx); });
-  ctx.on('throw', ([id, x, z, vx, vz]) => { const o = objs[id]; if (!o) return; if (o.held === 'pal') hand.pal = null; o.held = null; o.x = x; o.z = z; o.y = .9; o.vx = vx; o.vz = vz; o.vy = 4.6; o.fly = .001; o.owner = 'pal'; });
+  ctx.on('throw', ([id, x, z, vx, vz, vy]) => { const o = objs[id]; if (!o) return; if (o.held === 'pal') hand.pal = null; o.held = null; o.x = x; o.z = z; o.y = .9; o.vx = vx; o.vz = vz; o.vy = vy || LIFT; o.fly = .001; o.bn = o.rim = 0; o.owner = 'pal'; });
+  ctx.on('catch', (id) => { const o = objs[id]; if (!o || o.gone) return; if (hand.me) { o.held = null; o.fly = 0; o.x = me.g.position.x; o.z = me.g.position.z + .6; o.y = 0; ctx.send('drop', [id, o.x, o.z]); } else { o.fly = 0; take(o, 'me'); UI.pop('caught it!'); Sfx.pick(); } });
   ctx.on('del', (id) => { const o = objs[id]; if (o) deliver(o, false); });
   ctx.on('mv', ([id, x, z]) => { const o = objs[id]; if (o) { o.tx = x; o.tz = z; o.owner = 'pal'; } });
   /* the guard */
@@ -218,8 +222,20 @@ export function heist(ctx) {
   const note = (t) => { if (t !== noteNow) { noteNow = t; UI.note(t); } };
   if (!ctx.twoP) { take(totes[0], 'pal'); aiBox = totes[0]; }                       // solo: your partner carries a tote and follows you
   UI.score(0, ctx.L.icon, 1);
-  ctx.onPhoto = () => { G.c.g.visible = false; for (const o of objs) if (o.held) o.g.visible = false; };
+  ctx.onPhoto = () => { mark.visible = false; G.c.g.visible = false; for (const o of objs) if (o.held) o.g.visible = false; };
   ctx.heist = { objs, hand, G, totes, get ai() { return aiState; } };
+  /* throwing. gravity G=14, everything leaves the hand at the same lift; heavy things fly slower so they land shorter.
+     if a tote (or the van) is roughly where you are facing, the throw is weighted to land in it: a phone stick is not a mouse. */
+  const aimAt = (h, px, pz, fx, fz) => { const sp = Math.max(4.5, 9.5 - weight(h)), sx = px + fx * .5, sz = pz + fz * .5, tOf = (rim) => (LIFT + Math.sqrt(LIFT * LIFT + 2 * GRAV * (.9 - rim))) / GRAV, reach = sp * tOf(0) * 1.2;
+    let best = null, ba = .5; const tryIt = (x, z, rim, lock) => { const dx = x - sx, dz = z - sz, d = Math.hypot(dx, dz); if (d < .8 || d > reach) return; let a = Math.atan2(dx, dz) - Math.atan2(fx, fz); a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a < ba) { ba = a; best = { x, z, rim, lock }; } };
+    if (!h.T.tote) for (const t of totes) { if (t === h || t.gone || t.fly || t.vol + h.T.vol > CAP) continue; tryIt(t.x, t.z, t.held ? t.y + .45 : .5, 'box'); }
+    tryIt(clamp(sx, V[0] + .7, V[1] - .7), clamp(sz, V[2] + .6, V[3] - .6), 0, 'van'); if (best && best.lock === 'van' && sx < D.x && (sz < D.z0 + .3 || sz > D.z1 - .3)) best = null;      // no throwing the van through the wall
+    if (best) { const tt = tOf(best.rim); return { sx, sz, vx: (best.x - sx) / tt, vz: (best.z - sz) / tt, lx: best.x, lz: best.z, lock: best.lock }; }
+    const tt = tOf(0); let lx = sx, lz = sz; for (let k = 1; k <= 12; k++) { const x = sx + fx * sp * tt * k / 12, z = sz + fz * sp * tt * k / 12;          // the marker stops at the first thing in the way
+      if (x < B[0] || x > V[1] - .3 || z < B[2] || z > B[3] || ((sx - D.x) * (x - D.x) < 0 && (z < D.z0 || z > D.z1)) || P.racks.some((r) => x > r[0] && x < r[1] && z > r[2] && z < r[3])) break; lx = x; lz = z; }
+    return { sx, sz, vx: fx * sp, vz: fz * sp, lx, lz, lock: null }; };
+  const mark = new THREE.Mesh(new THREE.RingGeometry(.34, .5, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false, fog: false })); mark.visible = false; world.add(mark);
+  const thud = (o) => { if (o.owner === 'me') Sfx.beep(90 + Math.random() * 30, .05, 'square', .05); };
   const dropHeld = (who, x, z) => { const o = letGo(who); if (!o) return null; o.x = x; o.z = z; o.y = 0; return o; };
   return {
     cam() { const p = me.g.position; Cam.set(p.x, 9.6, p.z + 8.6, p.x, .6, p.z - .4); },
@@ -240,7 +256,7 @@ export function heist(ctx) {
           else { const o = dropHeld('me', p.x + fx * .8, p.z + fz * .8); ctx.send('drop', [o.id, o.x, o.z]); }
         }
         if (Input.just.has('B')) {
-          if (held) { const sp = Math.max(4.5, 9.5 - weight(held)); letGo('me'); held.x = p.x + fx * .5; held.z = p.z + fz * .5; held.y = .9; held.vx = fx * sp; held.vz = fz * sp; held.vy = 4.6; held.fly = .001; Sfx.jump(); ctx.send('throw', [held.id, held.x, held.z, held.vx, held.vz]); }
+          if (held) { const a = aimAt(held, p.x, p.z, fx, fz); letGo('me'); held.x = a.sx; held.z = a.sz; held.y = .9; held.vx = a.vx; held.vz = a.vz; held.vy = LIFT; held.fly = .001; held.bn = held.rim = 0; Sfx.jump(); ctx.send('throw', [held.id, +held.x.toFixed(2), +held.z.toFixed(2), +held.vx.toFixed(2), +held.vz.toFixed(2), LIFT]); }
           else if (cd <= 0) { dash = .22; cd = .7; Sfx.dash(); }
         }
         const sp = dash > 0 ? 12 : 5.3 * (1 - Math.min(.5, weight(hand.me) * .075));
@@ -260,10 +276,22 @@ export function heist(ctx) {
       /* everything that can move */
       for (const o of objs) { if (o.gone || o.box) continue;
         if (o.held) { const h = o.held === 'me' ? me : pal, hp = h.g.position; o.x = hp.x + Math.sin(h.face) * .55; o.z = hp.z + Math.cos(h.face) * .55; o.y = (o.T.tote ? .5 : .75) + h.y; }
-        else if (o.fly) { o.fly += dt; o.vy -= 14 * dt; o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt; o.x = clamp(o.x, B[0], V[1] - .3); o.z = clamp(o.z, B[2], B[3]);
-          const mine = o.owner === 'me';
-          if (mine && !o.T.tote && o.fly > .12) { const bx = boxNear(o.x, o.z, 1.05); if (bx && bx.vol + o.T.vol <= CAP && o.y < 1.7) { putIn(o, bx); ctx.send('put', [o.id, bx.id]); UI.pop('in the box!'); continue; } }   // thrown straight into a tote, held or not
-          if (o.y <= 0) { o.y = 0; o.fly = 0; if (mine) ctx.send('drop', [o.id, +o.x.toFixed(2), +o.z.toFixed(2)]); } }
+        else if (o.fly) { const px = o.x, pz = o.z, mine = o.owner === 'me', BNC = -.42; o.fly += dt; o.vy -= GRAV * dt; o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt;
+          // walls, shelving and anything solid knock it back into the room
+          if (o.x < B[0] || o.x > V[1] - .3) { o.x = clamp(o.x, B[0], V[1] - .3); o.vx *= BNC; thud(o); } if (o.z < B[2] || o.z > B[3]) { o.z = clamp(o.z, B[2], B[3]); o.vz *= BNC; thud(o); }
+          if ((px - D.x) * (o.x - D.x) < 0 && (o.z < D.z0 || o.z > D.z1)) { o.x = px; o.vx *= BNC; thud(o); }                                              // the wall beside the loading bay
+          for (const r of P.racks) if (o.x > r[0] && o.x < r[1] && o.z > r[2] && o.z < r[3]) { if (px <= r[0] || px >= r[1]) { o.x = px; o.vx *= BNC; } else { o.z = pz; o.vz *= BNC; } thud(o); break; }
+          if (o.y < 1.25) for (const c of ctx.colliders) { if (c.soft || c === o.col) continue; const ex = o.x - c.x, ez = o.z - c.z, dd = Math.hypot(ex, ez), m = c.r + .2; if (dd < m && dd > .001) { const nx = ex / dd, nz = ez / dd, vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= 1.45 * vn * nx; o.vz -= 1.45 * vn * nz; thud(o); } o.x = c.x + nx * m; o.z = c.z + nz * m; } }
+          if ((px - D.x) * (o.x - D.x) < 0 && (o.z < D.z0 || o.z > D.z1)) { o.x = px; o.vx = Math.sign(px - D.x) * Math.abs(o.vx); }                         // …and nothing it hits may push it out through that wall
+          // a tote is a real target: drop through the opening and it is in, clip the edge and it bounces off the rim
+          let inBox = false;
+          if (!o.T.tote && o.vy < 0) for (const bx of totes) { if (bx.gone || bx.fly || bx.box) continue; const rim = bx.held ? bx.y + .45 : .5, d = Math.hypot(bx.x - o.x, bx.z - o.z); if (d > 1 || o.y > rim + .3 || o.y < rim - .5) continue;
+            if (d < .66 && bx.vol + o.T.vol <= CAP) { if (mine) { putIn(o, bx); ctx.send('put', [o.id, bx.id]); UI.pop('in the box!'); rumble(40, .3); inBox = true; } break; }
+            if (!o.rim) { o.rim = 1; const k = d || 1; o.vx = (o.x - bx.x) / k * 2.6; o.vz = (o.z - bx.z) / k * 2.6; o.vy = 2.9; thud(o); if (mine) UI.pop(bx.vol + o.T.vol > CAP ? 'box is full' : 'off the rim!'); } break; }
+          if (inBox) continue;
+          if (mine && ctx.twoP && !hand.pal && o.fly > .18 && o.y < 1.6 && Math.hypot(q.x - o.x, q.z - o.z) < .62) { o.fly = 0; take(o, 'pal'); ctx.send('catch', o.id); continue; }        // thrown to empty hands: they catch it
+          if (o.y <= 0) { o.y = 0; if (o.vy < -2.3 && (o.bn = (o.bn || 0) + 1) <= 2) { o.vy *= -(o.T.tote ? .16 : clamp(.5 - o.T.w * .05, .16, .45)); o.vx *= .55; o.vz *= .55; thud(o); }
+            else { o.fly = 0; o.bn = o.rim = 0; if (mine) ctx.send('drop', [o.id, +o.x.toFixed(2), +o.z.toFixed(2)]); } } }
         else if (o.T.big) { if (o.owner !== 'me') { o.x = lerp(o.x, o.tx, 1 - Math.exp(-10 * dt)); o.z = lerp(o.z, o.tz, 1 - Math.exp(-10 * dt)); } o.col.x = o.x; o.col.z = o.z; }
         if (!o.held && !o.fly && inVan(o.x, o.z) && (o.owner === 'me' || (!ctx.twoP && o.owner))) { deliver(o, true); ctx.send('del', o.id); if (o.gone) continue; }
         o.g.position.set(o.x, o.y, o.z); if (o.fly) o.g.rotation.y += dt * 9; }
@@ -280,6 +308,8 @@ export function heist(ctx) {
       cone.material.opacity = G.st === 'chase' ? .42 : G.st === 'daze' ? .05 : .2; cone.material.color.setHex(G.st === 'chase' ? 0x9bffb0 : 0xfff2a0);
       if (G.st !== 'daze' && Math.hypot(gp.x - p.x, gp.z - p.z) < .95) {          // caught. he is a friend: he says something, looks the other way, and you carry on
         const hi = P.guard.hi; UI.pop(hi[G.hi++ % hi.length]); Sfx.ok(); G.c.cheer = .9; G.st = 'daze'; G.t = 3.2; ctx.send('bust', 0); }
+      /* where a throw would land: green when it is lined up on a box or the van */
+      if (hand.me && stun <= 0) { const a = aimAt(hand.me, p.x, p.z, Math.sin(me.face), Math.cos(me.face)); mark.visible = true; mark.position.set(a.lx, .07, a.lz); mark.material.color.setHex(a.lock ? 0x7dff8a : 0xffffff); mark.scale.setScalar(a.lock ? 1.25 + Math.sin(t * 8) * .12 : 1); } else mark.visible = false;
       /* hud */
       const h2 = hand.me, nb = h2 && !h2.T.tote ? boxNear(p.x, p.z, 2.2) : null;
       note(stun > 0 ? '' : !h2 ? 'A grab · B dash · lean on big gear to push it' : h2.T.tote ? `box ${h2.vol}/${CAP} · $${value(h2)} · A set down · B throw` : `${h2.T.label} $${h2.T.price} · ${nb ? 'A put in box' : 'A drop'} · B throw`);
