@@ -37,7 +37,7 @@ const OPENING = [   // [speaker, line, how many list lines are written once this
   ['to do', '— FIND ADVENTURE: the alligator ride, the Hilton trip, the steamboat ride.', 5],
   ['to do', '— GET FOOD.', 6],
   ['to do', '— BUY GIFTS.', 7],
-  ['to do', 'That is the day. Adventure is the man in the life vest at the dock. The door is on the right. B opens the map.', 7],
+  ['to do', 'That is the day. Adventure is the man in the life vest, at the bow of the steamboat. The door is on the right. B opens the map.', 7],
 ];
 const CAT = {
   weed: { obj: WEED, label: 'weed', col: 0x4fae6a, css: '#58c878' },
@@ -90,9 +90,9 @@ const RACE_PTS = [10, 7, 4, 2], ORD = ['1st', '2nd', '3rd', '4th'];
 const RACE_END = ['First across the line. The gators are filing a complaint.', 'Second. Close enough to taste the swamp water.', 'Third. The boat is fine. The pride will recover.', 'Last, but nobody got eaten. A clean race.'];
 const SWZ = 950, STEP = 8;                                                                  // every course starts at z = SWZ and runs up the screen
 const COURSES = [
-  { name: 'Honey Island Warm-Up', blurb: 'Wide water, lazy bends, sleepy gators.', x: -700, L: 264, laps: 2, hw: 6.5, wave: [[6, 2, 0], [1.5, 5, 1]], gators: 4, logs: 2, rings: 3, pace: 14.2, water: 0x4a6a52 },
-  { name: 'Gator Alley', blurb: 'Narrow, twisty, and they are awake.', x: -1000, L: 304, laps: 3, hw: 5.4, wave: [[7, 3, .5], [1.5, 7, 2]], gators: 9, logs: 4, rings: 4, pace: 15, water: 0x3f6a4a },
-  { name: 'Midnight Bayou', blurb: 'After dark. Lanterns on the banks, eyes in the water.', x: -1300, L: 344, laps: 3, hw: 5.8, wave: [[8, 3, 1], [2, 8, 0]], gators: 8, logs: 5, rings: 5, pace: 15.7, water: 0x24344a, night: true },
+  { name: 'Honey Island Warm-Up', blurb: 'Wide water, lazy bends, sleepy gators.', x: -700, L: 264, laps: 2, hw: 6.5, wave: [[6, 2, 0], [1.5, 5, 1]], gators: 4, logs: 2, rings: 3, pace: 14.2, water: 0x3a8ab8 },
+  { name: 'Gator Alley', blurb: 'Narrow, twisty, and they are awake.', x: -1000, L: 304, laps: 3, hw: 5.4, wave: [[7, 3, .5], [1.5, 7, 2]], gators: 9, logs: 4, rings: 4, pace: 15, water: 0x3484b0 },
+  { name: 'Midnight Bayou', blurb: 'After dark. Lanterns on the banks, eyes in the water.', x: -1300, L: 344, laps: 3, hw: 5.8, wave: [[8, 3, 1], [2, 8, 0]], gators: 8, logs: 5, rings: 5, pace: 15.7, water: 0x1f3f78, night: true },
 ];
 const lane = (C, z) => C.x + C.wave.reduce((a, [A, k, ph]) => a + A * Math.sin((SWZ - z) / C.L * 6.2832 * k + ph), 0);    // the channel's centre line; repeats every lap
 /* vmax: top speed. steer: how fast it slides sideways. acc: how quickly it gets back up to speed. boost: seconds per boost. bump: speed left after hitting a gator. seat: how high the driver sits. */
@@ -137,8 +137,8 @@ const SHOPS = [
   { cat: 'gift', at: [25.4, 13.3], name: 'JACKSON SQUARE ARTISTS', keeper: 'painter', hi: 'Painted right here on the fence. The cathedral sells best.', look: { top: 0x3d8bd9, hair: 0xc8a050, style: 'bun' },
     items: [['small painting of the Cathedral', 45, 10], ['caricature of you two', 20, 6]] },
 ];
-const HOTEL = { row: 'B', x: -9, name: 'HOTEL', wall: 0xf2cc4a, hotel: true };
-const DOCK = { x: -3, z: 32.9, name: 'man in the life vest', look: { top: 0xff7a1a, zip: 0xffe27a, hair: 0x3a2a20, cap: 0x2a4a7a, beard: 0x3a2a20 } };
+const HOTEL = { row: 'N', x: -9, name: 'HOTEL', wall: 0xf2cc4a, hotel: true };
+const DOCK = { x: -12, z: 27.4, name: 'man in the life vest', look: { top: 0xff7a1a, zip: 0xffe27a, hair: 0x3a2a20, cap: 0x2a4a7a, beard: 0x3a2a20 } };
 const BUSKERS = [   // street people you can stop for: A tips a dollar
   { id: 0, x: 9.3, z: -16.7, name: 'brass band', line: 'A second-line stomp that rattles the shutters up and down Royal.' },
   { id: 1, x: -12, z: -30, name: 'second-line dancers', line: 'They pull you in for eight bars. You are not bad.' },
@@ -215,11 +215,16 @@ function buildCity(b, c) {
   const R = c.rects.city = [], C = c.circs.city = [], rect = (x0, x1, z0, z1) => R.push([x0, x1, z0, z1]);
   const ASPHALT = 0x55535e, PAVE = 0xb4aca6;
   b.box(0, -.5, -24, 190, .5, 100, ASPHALT); b.box(0, 0, 21.6, 118, .05, 8.2, 0xb08a70); b.box(0, 0, 25.6, 118, .3, .3, 0x8a8480);                         // streets, the brick riverfront, the levee edge
-  b.box(0, -.75, 76, 320, .5, 100, 0x8a7a58); b.box(0, -.3, 122, 320, .5, 8, 0x4a7a4a); for (let k = -3; k <= 3; k++) b.box(k * 34 + 8, .2, 124, 14, 2 + (k & 1) * 2, 4, 0x8a8a9a);   // the Mississippi, Algiers on the far bank
+  b.box(0, -.75, 76, 320, .5, 100, 0x3a7ac8); b.box(0, -.3, 122, 320, .5, 8, 0x4a7a4a); for (let k = -3; k <= 3; k++) b.box(k * 34 + 8, .2, 124, 14, 2 + (k & 1) * 2, 4, 0x8a8a9a);   // the Mississippi, Algiers on the far bank
   for (const [name, z] of EW) for (const x of [-27, 9, 45]) { const s = sign(name, x, .03, z, 5.6, 1, { bg: '#55535e', fg: '#e8e2d0', border: '#55535e' }); s.rotation.x = -Math.PI / 2; }
   for (const [name, x] of NS) for (const z of [-22.5, 7.5]) { if (x === 18 && z > 0) continue; const s = sign(name, x + (x === -54 ? 2.6 : 0), .03, z, 5, .95, { bg: '#55535e', fg: '#e8e2d0', border: '#55535e' }); s.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }
   for (const [, x] of NS) for (const [, z] of EW) if (x > -50) lamp(b, x + 2.9, z - 2.9, 0xffd9a0, 2.4);
 
+  for (const [xf, dir] of [[-58.6, -1], [57.2, 1]]) { for (let k = 0; k < 8; k++) { const z = -30.4 + k * 6.9, hgt = 4 + hash(k * 3 + dir) * 3.2, cx = xf + dir * 2.6;          // a row of houses closing Canal on the west and Dumaine on the east
+      b.box(cx, 0, z, 5.2, hgt, 6.5, CREOLE[(k * 2 + (dir > 0 ? 3 : 0)) % CREOLE.length]); b.box(cx, hgt, z, 5.5, .25, 6.8, 0x5a4a50);
+      for (const dz of [-1.7, 0, 1.7]) { b.box(xf - dir * .03, dz ? 1.1 : .08, z + dz, .06, dz ? 1.5 : 2.2, .9, dz ? 0x3a4458 : 0x4a3226); if (dz) for (const sz of [-1, 1]) b.box(xf - dir * .04, 1.1, z + dz + sz * .62, .05, 1.5, .28, SHUTTERS[k % SHUTTERS.length]); } }
+    b.box(xf, 0, 21.6, .5, 1.3, 8.4, 0x9a5a48); b.box(xf, 1.3, 21.6, .7, .12, 8.6, 0xd8cdb8); }
+  b.box(-55.9, .25, -8, 1.5, 1.9, 5.4, 0xb0302a); b.box(-55.9, 2.15, -8, 1.3, .25, 5, 0xd8cdb8); b.box(-55.14, 1.2, -8, .04, .6, 4.6, 0x2a3a4a); b.box(-55.9, 0, -8, 1.3, .25, 4.6, 0x2a2a33); for (const dz of [-1.7, 0, 1.7]) C.push({ x: -55.9, z: -8 + dz, r: .9 });   // a red Canal streetcar, parked
   const place = (s, cx, w, zf) => storefront(b, s, cx, w, zf), row = (k) => [...SHOPS, HOTEL].filter((s) => s.row === k);
   facades(b, -58, 57, -33.6, 5.6, 99, row('N'), place);                                                                                 // the far side of Bourbon
   for (let k = 0; k < 9; k++) b.box(-52 + k * 13, 0, -47 - (k % 3) * 3, 11, 3 + (k % 4), 9, [0x8a8290, 0x9a8a80, 0x7a8a90][k % 3]);
@@ -268,8 +273,8 @@ function buildCity(b, c) {
   b.box(-11.3, -.2, 29.8, 2.6, .28, 8.6, 0x9a7248); b.box(-4.7, -.2, 33, 15.8, .28, 2.9, 0x9a7248); for (const [x, z] of [[-12.5, 27], [-12.5, 30.5], [-12.5, 34.3], [-6, 34.3], [0, 34.3], [3.1, 34.3], [3.1, 31.7]]) b.cyl(x, -.3, z, .16, 1, 0x5a4630, 1, 6);
   b.box(-15.2, 0, 21.6, 2.2, 2.3, 2, 0xf2efe6); b.box(-15.2, 2.3, 21.6, 2.6, .2, 2.4, 0xb0302a); b.box(-15.2, .9, 22.62, 1.2, .8, .05, 0x3a4458); rect(-16.3, -14.1, 20.6, 22.6);
   rect(-58, -12.6, 25.5, 36); rect(-10, 58, 25.5, 31.55); rect(3.2, 58, 31.55, 36);                                                            // the river
-  for (const sx of [-1, 1]) b.box(-7 + sx * 1.6, 0, 32.1, .1, 2.1, .1, WOOD);
-  sign('ADVENTURES\nSIGN UP HERE', -7, 1.1, 32.14, 3.2, 1.3, { bg: '#f6efe0', fg: '#b0302a', border: '#b0302a' }); C.push({ x: -7, z: 32.1, r: .9 });
+  for (const sx of [-1, 1]) b.box(-7.6 + sx * 1.3, 0, 24.5, .1, 2.1, .1, WOOD);
+  sign('ADVENTURES\n← SIGN UP AT THE BOW', -7.6, 1.1, 24.54, 2.6, 1.1, { bg: '#f6efe0', fg: '#b0302a', border: '#b0302a' }); C.push({ x: -7.6, z: 24.5, r: .9 });
   const bz = 29.3, RED = 0xb0302a;                                                                                                          // the Steamboat Natchez
   const BIG = 1.5, N = { box: (x, y, z, w, h, d, ...r) => b.box(x, y * BIG, z, w, h * BIG, d, ...r), cyl: (x, y, z, r, h, ...o) => b.cyl(x, y * BIG, z, r, h * BIG, ...o) };       // she is a giant: everything half as tall again
   N.box(-1, -.45, bz, 15.4, .9, 3.6, RED); N.box(-1, .38, bz, 15.5, .07, 3.7, 0xffffff); N.box(-1.6, .45, bz, 11.6, 1, 3, RED); N.box(-1, 1.45, bz, 14, .08, 3.5, 0xd8d0c0);
@@ -354,7 +359,7 @@ function buildSwamp(b, c) {                                        // three bayo
 
 function buildBoat(b, c) {                                         // the cruise: a red sternwheeler, deck plan seen from the river side
   const RED = 0xb0302a, x = BX, z = BZ;
-  b.box(x, -1.9, z - 40, 500, .4, 320, 0x3a3a6a);
+  b.box(x, -1.9, z - 40, 500, .4, 320, 0x2f5fb0);
   b.box(x - .8, -1.5, z, 27, 1.5, 8.6, RED); b.box(x - .8, -.3, z, 27.2, .26, 8.8, 0xffffff); b.box(x, -.06, z, 24.6, .06, 8, 0xb08a5a); for (let k = -5; k <= 5; k++) b.box(x + k * 2.2, 0, z, .05, .01, 8, 0x9a7648);
   for (let k = 0; k <= 30; k++) b.box(x - 12 + k * .8, 0, z - 3.9, .06, .9, .06, 0xffffff); b.box(x, .9, z - 3.9, 24.2, .07, .09, 0xffffff); b.box(x, .45, z - 3.9, 24.2, .04, .04, 0xffffff);
   for (let k = 0; k <= 12; k++) b.box(x - 12 + k * 2, 0, z + 3.9, .06, .8, .06, 0xffffff); b.box(x, .8, z + 3.9, 24.2, .06, .08, 0xffffff);
@@ -402,10 +407,10 @@ function trail(ch, tx, tz, dt, gap = 1.3, speed = 5) {
 }
 
 export function errands(ctx) {
-  const me = ctx.me, pal = ctx.pal, door = HOTEL.door, exit = { x: RX + 3.9, z: RZ + 1.6 }, dockAt = [DOCK.x + 1.3, DOCK.z + .5];
+  const me = ctx.me, pal = ctx.pal, door = HOTEL.door, exit = { x: RX + 3.9, z: RZ + 1.6 }, dockAt = [DOCK.x + 1.2, DOCK.z - 1.2];
   const shops = SHOPS.map((s) => ({ ...s, items: s.items.map(([n, cost, pts]) => ({ n, cost, pts, got: false })) }));
   const done = [false, false, false, false, false, false], once = new Set();
-  let wallet = WALLET, zone = 'room', mode = null, say = null, busy = false, lock = 0, written = 0, opened = false, over = false, dash = 0, cd = 0, T = 0, noteNow = null, pitchI = 0, race = null, view = false, myType = 0, palType = 1, cup = 0;
+  let wallet = WALLET, zone = 'room', mode = null, say = null, busy = false, lock = 0, written = 0, opened = false, over = false, chain = false, dash = 0, cd = 0, T = 0, noteNow = null, pitchI = 0, race = null, view = false, myType = 0, palType = 1, cup = 0;
   ctx.bounds = CITY;                                                                    // (tells main.js this is a big map, so the rain follows the camera)
 
   /* the pad: a checklist pinned to the corner of the screen */
@@ -449,8 +454,7 @@ export function errands(ctx) {
   const spots = [];                                                                     // everything A does something at: { zone, x, z, r, label, act, c }
   for (const s of shops) { const [x, z] = s.at || [s.kx, s.kz]; s.c = npc({ ...anyone(x | 0), ...s.look }, x, z); spots.push({ zone: 'city', x, z, r: 1.9, label: s.name, act: () => openShop(s), c: s.c }); }
   const guy = npc({ ...anyone(2), ...DOCK.look }, DOCK.x, DOCK.z);
-  spots.push({ zone: 'city', x: DOCK.x, z: DOCK.z, r: 2, label: DOCK.name, c: guy, act: () => speak([[DOCK.name, !done[HILTON] ? 'Adventure? I got three. First one is free: a trip to the Hilton. You just sit through a little presentation.'
-    : !done[GATOR] ? 'You lived. Next line on the clipboard: the Airboat Alligator Race. Three courses. Bring your nerve.' : 'Back in one piece. The Natchez is boarding whenever you are. Last line on the clipboard.']], openDock) });
+  spots.push({ zone: 'city', x: DOCK.x, z: DOCK.z, r: 2.2, label: DOCK.name, c: guy, act: () => openDock() });
   const band = [0, 1, 2, 3].map((k) => npc(anyone(k + 4, { top: [0xf2efe6, 0x2a2a33][k % 2], cap: k % 2 ? 0x2a2a33 : undefined }), 7.5 + k * 1.25, -16.9));
   const dancers = [0, 1, 2].map((k) => npc(anyone(k + 9, { top: [0xb04ad9, 0xffd27a, 0x4fae6a][k] }), -12, -30, 0, false));
   const statue = npc({ skin: 0xc8c8d0, hair: 0xa8a8b4, top: 0xb8b8c4, legs: 0x9a9aa6, cap: 0xa8a8b4 }, 23.2, -1.3); statue.g.position.y = .4; statue.sh.visible = false;
@@ -501,7 +505,7 @@ export function errands(ctx) {
   const startPitch = (mine) => { if (mine) ctx.send('hit', 'pitch'); pitchI = 0;
     go('pitch', PX - .6, PZ + 1.1, () => { pal.g.position.set(PX + .6, 0, PZ + 1.1); me.face = pal.face = Math.PI; mgr.g.visible = false; }, pitchStep); };
   const pitchStep = () => { if (zone !== 'pitch' || busy) return; const r = PITCH[pitchI];
-    if (!r) return speak(PITCH_END, () => { score(OBJ_PTS); mark(HILTON, true); toDock(); });
+    if (!r) return speak(PITCH_END, () => { score(OBJ_PTS); mark(HILTON, true); if (chain) nextAdventure(); else toDock(); });
     const who = r.manager ? 'the manager' : 'the sales guy', c = r.manager ? mgr : rep; mgr.g.visible = mgr.g.visible || !!r.manager; c.cheer = .7; mode = 'menu';
     UI.menu({ kicker: r.clock + ' into the “ninety minutes”', title: who, text: r.line, clear: true, items: r.replies.map(([mineLine, back]) => ({ label: mineLine, fn: () => { closeMenu(); score(2); me.cheer = .5; pitchI++; speak([[who, back]], pitchStep); } })) }); };
 
@@ -529,7 +533,7 @@ export function errands(ctx) {
   const raceOver = () => { const R = race; if (!R || R.fin) return; R.fin = true; Sfx.big(); const place = Math.min(4, R.out + 1), last = R.k === COURSES.length - 1;
     ctx.send('hit', ['done', R.k]); score(RACE_PTS[place - 1]); cup += RACE_PTS[place - 1]; if (place === 1) FX.confetti(me.g.position.x, 2.5, me.g.position.z - 3, 60);
     speak([[R.C.name, ORD[place - 1] + ' place!'], ['', RACE_END[place - 1]], ...(last ? [['the cup', `Three races, ${cup} points out of ${RACE_PTS[0] * COURSES.length}. ${cup >= 24 ? 'Swamp royalty.' : cup >= 15 ? 'Respectable. The gators nod.' : 'You finished all three. That counts.'}`]] : [])],
-      () => { if (!last) pickBoat(R.k + 1); else { mark(GATOR, true); toDock(); } }); };
+      () => { if (!last) pickBoat(R.k + 1); else { mark(GATOR, true); if (chain) nextAdventure(); else toDock(); } }); };
   const raceTick = (dt, t) => { const R = race, C = R.C, B = BOATS[myType], p = me.g.position, total = C.laps * C.L;
     R.t += dt; const n = Math.ceil(-R.t);
     if (R.t < 0) { if (n !== R.cnt && n <= 3) { R.cnt = n; UI.pop(String(n)); Sfx.beep(440, .12, 'square', .14); } }
@@ -582,17 +586,15 @@ export function errands(ctx) {
         if (!afford(it.cost, c.obj)) { Sfx.back(); UI.toast(wallet < it.cost ? 'not enough cash' : 'save enough for the rest of the list'); return; }
         wallet -= it.cost; it.got = true; score(it.pts); s.c.cheer = .6; mark(c.obj, true); draw(); openShop(s); } })),
       { label: 'LEAVE', fn: closeMenu }] }); };
-  const openDock = () => { mode = 'menu'; const [h, g, s] = ADVENTURES, price = (k) => k.$ ? '$' + k.$ : 'free';
-    const book = (k, start) => () => { if (!afford(k.$, k.id)) { Sfx.back(); UI.toast('not enough cash'); return; } closeMenu(); start(true); };
-    UI.menu({ kicker: `find adventure · you have $${wallet}`, title: 'The clipboard', text: 'Three lines, top to bottom.', clear: true, back: closeMenu, items: [
-      { label: h.n, hint: done[HILTON] ? 'survived' : price(h), off: done[HILTON], fn: book(h, startPitch) },
-      { label: g.n, hint: done[GATOR] ? 'raced' : !done[HILTON] ? 'after the Hilton' : price(g), off: done[GATOR] || !done[HILTON], fn: () => { if (!afford(g.$, g.id)) { Sfx.back(); UI.toast('not enough cash'); return; } closeMenu(); wallet -= g.$; draw(); pickBoat(0); } },
-      { label: s.n, hint: !done[GATOR] ? 'after the race' : price(s), off: !done[GATOR], fn: book(s, startCruise) },
-      { label: 'LEAVE', fn: closeMenu }] }); };
+  const nextAdventure = () => { const g = ADVENTURES[1]; if (!done[HILTON]) startPitch(true); else if (!done[GATOR]) { wallet -= g.$; draw(); pickBoat(0); } else startCruise(true); };
+  const openDock = () => { mode = 'menu'; const cost = (done[GATOR] ? 0 : ADVENTURES[1].$) + ADVENTURES[2].$;
+    UI.menu({ kicker: `${DOCK.name} · you have $${wallet}`, title: 'Adventure? I got three.', text: 'The Hilton, the airboat race, then the steamboat. One ticket, back to back. The boat ends the day, so shop first.', clear: true, back: closeMenu, items: [
+      { label: 'BOOK ALL THREE', hint: '$' + cost, fn: () => { if (wallet < cost) { Sfx.back(); UI.toast('not enough cash'); return; } closeMenu(); chain = true; nextAdventure(); } },
+      { label: 'NOT YET', fn: closeMenu }] }); };
   const openMap = () => { mode = 'map'; Sfx.move(); const p = me.g.position, X0 = -60, Z0 = -37, Wm = 119, Hm = 73; let h = '';
     const r = (x0, x1, z0, z1, f, o = '') => `<rect x="${x0}" y="${z0}" width="${x1 - x0}" height="${z1 - z0}" fill="${f}" ${o}/>`;
     const t = (x, z, s, f, tx, o = '') => `<text x="${x}" y="${z}" font-size="${s}" fill="${f}" text-anchor="middle" ${o}>${tx}</text>`;
-    h += r(X0, X0 + Wm, Z0, Z0 + Hm, '#3a3846') + r(X0, X0 + Wm, 25.6, Z0 + Hm, '#7a6a4a') + r(X0, 57, -37, -33.6, '#6a6478') + r(-60, -58, -37, 25.6, '#6a6478') + r(-58, 57, 17.5, 25.6, '#8a7a6a');
+    h += r(X0, X0 + Wm, Z0, Z0 + Hm, '#3a3846') + r(X0, X0 + Wm, 25.6, Z0 + Hm, '#3a7ac8') + r(57, 59, -37, 25.6, '#6a6478') + r(X0, 57, -37, -33.6, '#6a6478') + r(-60, -58, -37, 25.6, '#6a6478') + r(-58, 57, 17.5, 25.6, '#8a7a6a');
     for (const [k, [z0, z1]] of Object.entries(ROWS)) for (let c = 0; c < 6; c++) { const [x0, x1] = colX(c); h += r(x0, x1, z0, z1, c === 4 && k === 'C' ? '#4f9a5a' : c === 4 && k === 'B' ? '#c8c4bc' : '#6a6478'); }
     h += r(-12.6, -10, 25.6, 34.4, '#9a7248') + r(-12.6, 3.2, 31.6, 34.4, '#9a7248') + r(-8.7, 6.7, 27.5, 31.1, '#ffffff') + t(-1, 30.1, 2.2, '#b0302a', 'NATCHEZ') + t(27, 8.4, 2, '#fff', 'JACKSON SQ.') + t(27, -6.6, 2, '#2a2440', 'CATHEDRAL') + t(34, 31, 2.6, '#e8e2d0', 'MISSISSIPPI RIVER');
     for (const [n, z] of EW) h += t(-27, z + .9, 2.4, '#e8e2d0', n) + t(45, z + .9, 2.4, '#e8e2d0', n);
@@ -659,7 +661,7 @@ export function errands(ctx) {
 export const NOLA = {
   id: 'nola', shot: [BX, BZ - 2.3], prop: 'beignet', caption: 'powdered sugar in a thunderstorm', kicker: 'April 2025 · French Quarter', title: 'New Orleans', sub: 'sun, rain, sun, rain. a list, a timeshare, gators, a steamboat.',
   game: 'errands', icon: '⚜', stars: [40, 70, 100],
-  how: 'A hotel room in the Quarter. The wedding is tomorrow; today is yours. Write the list, then go cross it off.\nWeed, food and gifts come from any of several shops. The man in the life vest at the dock has the adventures: the Hilton, the airboat race, then the steamboat.\nSTICK walk · A talk and buy · B map',
+  how: 'A hotel room in the Quarter. The wedding is tomorrow; today is yours. Write the list, then go cross it off.\nWeed, food and gifts come from any of several shops. The man in the life vest at the steamboat books all three adventures at once: the Hilton, the airboat race, then the steamboat, which ends the day.\nSTICK walk · A talk and buy · B map',
   P: { col: 0xffd27a },
   build(b, c) {
     b.lo = true;

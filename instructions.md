@@ -169,3 +169,12 @@ Ask about these one level at a time; do not guess in bulk.
 3. **Type:** stay with Courier New, or bundle a real pixel font?
 4. **Shell colour:** keep the periwinkle body?
 5. **Off limits:** people, places, jokes or details that should never appear.
+
+## No invisible walls
+
+From direct feedback. Every place the player is stopped must have something visible stopping them.
+
+- The edge of a map is a real thing: a hedge, a fence, a rope line, a row of buildings, water. Never bare ground that just stops.
+- A collider is no bigger than the object it belongs to. Long shapes (ponds, walls) get a row of circles fitted to the rim, with small ones on the corners, not a few large ones.
+- Anything thin and dark is invisible at night. Fences and railings get a light colour and a few lights.
+- Check with a top-down render that draws the colliders and bounds over the scene before saying a level is done.
