@@ -268,21 +268,53 @@ export const LEVELS = [
     } },
 
   /* ───────────── 4 · ANTHONY & NICKA'S WEDDING — the reception ───────────── */
-  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. no regrets.',
+  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024 · The Hampton Maid', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. no regrets.',
     game: 'dance', icon: '♪', stars: [25, 50, 80],
     how: 'Own the dance floor, together. One of you leads a move, the other answers it on the next beat, and the lead swaps.\nYour lead: pick any move as the ring closes. Following: copy the move in the bubble as the ring closes.\n◀ ▶ step · ▲ spin · ▼ dip · A jump',
-    P: { time: 48, bpm: 112, at: [0, -2.4], col: 0xffd77e },
+    P: { time: 48, bpm: 112, at: [0, -2.4], cam: [0, 4.6, 10.4, 0, 3.1, -2.4], col: 0xffd77e },
     build(b, c) {
       sky(0x07061e, 0x221a5c, 0x181244, 700); lights(0x8c82dc, 0x2a4a3e, 1.55, 0xffcca8, 1.3, 3, 8, 6); fog(0x181244, 30, 96);
-      island(b, 26, 0x2a6a50, { woods: 0x1a4a3a, hills: 0x181c50 });
-      b.box(0, 0, -7, 9.6, .05, 19.6, 0x6a4a30);                                                                             // parquet dance floor
-      for (let x = -3; x < 3; x++) for (let z = -10; z < 2; z++) b.box(x * 1.5 + .75, .05, z * 1.6 + .2, 1.46, .03, 1.56, (x + z) & 1 ? 0xc89a62 : 0xb5854f);
-      for (const sx of [-1, 1]) for (const z of [-17.4, 3.6]) b.cyl(sx * 5.4, 0, z, .09, 4.2, 0xfff6e6, 1, 6);                 // tent poles and strings of lights overhead
-      for (let k = 0; k < 6; k++) { const z = 3.6 - k * 4.2; for (let i = 0; i <= 14; i++) { const t = i / 14; b.dot(-5.4 + t * 10.8, 4.2 - Math.sin(t * Math.PI) * .9, z, .06, 0xffe9a0, 1.25); } }
-      b.box(0, 0, -18.6, 3.4, 1, 1, 0x2a2a33); for (const sx of [-1, 1]) { b.box(sx * 2.6, 0, -18.6, 1, 2, .9, 0x1c1a24); b.cyl(sx * 2.6, 1.3, -18.14, .32, .04, 0x55555f, 1, 10); }                                  // DJ booth + speakers
-      sign('A ♥ N', 0, 2.5, -18.9, 2.6, 1, { bg: '#2a1f5c', fg: '#ffd77e', border: '#ffd77e', glow: true });
-      let n = 0; for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const x = sx * (7.6 + (i % 2) * 1.6), z = 1 - i * 4.6; roundTable(b, x, z); person(n++ + 2, x - sx * 1.2, z - .9, sx > 0 ? -1.2 : 1.2); person(n++ + 5, x + sx * .6, z + 1.2, sx > 0 ? -2 : 2); }
-      b.box(-9, 0, -15, 2.4, .8, .8, 0xfff6e6); b.cyl(-9, .8, -15, .5, .3, 0xffffff, 1, 12); b.cyl(-9, 1.1, -15, .36, .26, 0xffffff, 1, 12); b.cyl(-9, 1.36, -15, .22, .22, 0xff9ab8, 1, 12);                    // the cake
+      island(b, 26, 0x2a6a50, { woods: 0x1a4a3a, hills: 0 });                                                               // The Hampton Maid, Hampton Bays: flat lawn, no hills out east
+      const SH = 0x8f8272, TRIM = 0xfff6e6, ROOF = 0x4a4650, WARM = 0xffd27a;
+      /* the windmill the place is known for */
+      const WX = -12.6, WZ = -21.5;
+      b.cyl(WX, 0, WZ, 2.5, 6.6, SH, .55, 8); b.cyl(WX, 0, WZ, 2.62, .5, TRIM, 1, 8); b.cyl(WX, 6.6, WZ, 1.5, .3, TRIM, 1, 8); b.cone(WX, 6.9, WZ, 1.6, 1.5, ROOF);
+      b.box(WX, 0, WZ + 2.42, 1, 1.9, .16, TRIM); b.box(WX, .1, WZ + 2.5, .7, 1.6, .06, 0x5a8ab0);
+      for (const [y, r] of [[2.9, 2.06], [4.7, 1.72]]) { b.box(WX, y, WZ + r, .8, .9, .1, TRIM); b.box(WX, y + .1, WZ + r + .06, .56, .7, .04, WARM, 0, 1.2); }
+      b.cyl(WX, 6.5, WZ + 1.75, .2, .2, 0x2a2a33, 1, 6);
+      for (const rz of [.5, .5 + Math.PI / 2]) { b.box(WX, 6.6 - 4.6, WZ + 1.9, .2, 9.2, .12, TRIM, 0, 0, 0, rz);
+        for (const sgn of [-1, 1]) { const d = sgn * 2.9, ox = -Math.sin(rz) * d + Math.cos(rz) * .55 * sgn, oy = Math.cos(rz) * d + Math.sin(rz) * .55 * sgn; b.box(WX + ox, 6.6 + oy - 1.6, WZ + 1.96, 1, 3.2, .05, 0xe8dcc0, 0, 0, 0, rz); } }
+      /* the inn: long, low and shingled, porch lights on */
+      const IX = 14, IZ = -24.5;
+      b.box(IX, 0, IZ, 16, 3.2, 5, SH); b.box(IX, 3.2, IZ + .1, 16.6, .24, 5.6, TRIM);
+      for (const sz of [-1, 1]) b.box(IX, 3.5, IZ + sz * 1.5, 16.6, .22, 3.6, ROOF, 0, 0, sz * .62);
+      b.box(IX, 3.3, IZ, 16.2, 1.9, .3, SH); b.box(IX - 5, 4.6, IZ, .9, 1.9, .9, 0x7a4a3a);
+      for (let i = -3; i <= 3; i++) { const x = IX + i * 2.2; if (i === 0) { b.box(x, 0, IZ + 2.52, 1.1, 2.2, .1, TRIM); b.box(x, .1, IZ + 2.58, .8, 1.9, .04, 0x5a8ab0); b.dot(x, 2.6, IZ + 2.7, .12, WARM, 1.3); }
+        else { b.box(x, 1.1, IZ + 2.52, 1.2, 1.4, .1, TRIM); b.box(x, 1.2, IZ + 2.58, .96, 1.2, .04, WARM, 0, i % 2 ? 1.15 : .5); for (const sx of [-1, 1]) b.box(x + sx * .76, 1.1, IZ + 2.54, .26, 1.4, .06, 0x2c3a4a); } }
+      for (let i = -4; i <= 4; i++) if (i) b.cyl(IX + i * 1.9, 0, IZ + 3.7, .08, 2.5, TRIM, 1, 6); b.box(IX, 2.5, IZ + 3.2, 16.2, .16, 1.4, TRIM); b.box(IX, 0, IZ + 3.2, 16.2, .2, 1.4, 0xb8a890);
+      sign('THE HAMPTON MAID', 4.6, 1.5, -19.5, 4.4, .9, { bg: '#fff6e6', fg: '#2c3a4a', border: '#2c3a4a' }); for (const sx of [-1, 1]) b.cyl(4.6 + sx * 2, 0, -19.5, .08, 1.6, TRIM, 1, 6);
+      /* hedges and hydrangeas round the lawn */
+      b.lo = true;
+      for (let i = 0; i < 15; i++) { const x = -21 + i * 3; if (Math.abs(x - 4.6) > 3.4) b.box(x, 0, -18.4, 2.9, 1.2, 1.1, 0x1f5a3c); }
+      for (let i = 0; i < 26; i++) { const x = -19.5 + i * 1.55 + (i % 3) * .2; if (Math.abs(x - 4.6) < 3.2) continue; b.ball(x, .7, -17.4 + (i % 2) * .3, .62, 0x2a6a44, 0, .8); for (let k = 0; k < 3; k++) b.ball(x - .34 + k * .34, 1.02 + (k & 1) * .14, -17.1 + (i % 2) * .3, .2, [0x7a8cf0, 0xb09af4, 0xf0a8d0][(i + k) % 3], .25); }
+      b.lo = false;
+      /* the big white tent on the lawn: two peaks, open sides, set to one side so the windmill shows */
+      const TZ = -11.5, PK = [-.6, 6.6];
+      for (const x of PK) { b.cyl(x, 3.3, TZ, 5.1, 2.4, 0xffffff, .001, 4); b.cyl(x, 0, TZ, .1, 5.6, TRIM, 1, 6); b.ball(x, 5.8, TZ, .14, WARM, 1.25); }
+      for (let i = 0; i <= 4; i++) for (const sz of [-1, 1]) b.cyl(-4.2 + i * 3.6, 0, TZ + sz * 3.6, .08, 3.3, TRIM, 1, 6);
+      for (const sz of [-1, 1]) b.box(3, 3, TZ + sz * 3.6, 14.6, .36, .06, 0xf2efe6); for (const sx of [-1, 1]) b.box(3 + sx * 7.2, 3, TZ, .06, .36, 7.2, 0xf2efe6);
+      for (let k = 0; k <= 24; k++) b.dot(-4.2 + k * .6, 2.92, TZ + 3.66, .06, 0xffe9b0, 1.25);
+      for (const x of PK) for (const sz of [-1, 1]) for (let k = 1; k < 6; k++) b.dot(x + (k - 3) * .5, 5.3 - k * .36, TZ + sz * k * .56, .05, 0xffe9b0, 1.2);
+      /* dance floor out front under strings of lights */
+      b.box(0, 0, -2.6, 9.6, .05, 9.4, 0x6a4a30);
+      for (let x = -3; x < 3; x++) for (let z = 0; z < 6; z++) b.box(x * 1.5 + .75, .05, -6.5 + z * 1.5, 1.46, .03, 1.46, (x + z) & 1 ? 0xc89a62 : 0xb5854f);
+      for (const sx of [-1, 1]) { b.cyl(sx * 6.2, 0, 2.4, .09, 4.2, TRIM, 1, 6); stringLights(b, sx * 3.6, TZ + 3.6, sx * 6.2, 2.4, 3.6, [WARM, 0xffffff], 14, .7); stringLights(b, sx * 3.6, TZ + 3.6, -sx * 6.2, 2.4, 3.9, [WARM, 0xffffff], 18, 1); }
+      b.box(0, 0, -8.6, 3.4, 1, 1, 0x2a2a33); for (const sx of [-1, 1]) { b.box(sx * 2.6, 0, -8.6, 1, 2, .9, 0x1c1a24); b.cyl(sx * 2.6, 1.3, -8.14, .32, .04, 0x55555f, 1, 10); }                                      // DJ booth + speakers
+      sign('A ♥ N', 0, 1.25, -8.06, 2.2, .8, { bg: '#2a1f5c', fg: '#ffd77e', border: '#ffd77e', glow: true });
+      person(1, 0, -9.5, 0);
+      let n = 0; for (const [x, z] of [[-8.4, -9.6], [-1.8, -12.8], [3.2, -13.2], [8, -12.4]]) { roundTable(b, x, z); person(n++ + 2, x - 1.25, z + .5, 1.2); person(n++ + 5, x + 1.25, z + .5, -1.2); }
+      for (const sx of [-1, 1]) { roundTable(b, sx * 8.6, -3.4); person(n++ + 2, sx * 7.2, -2.6, sx > 0 ? -1.2 : 1.2); person(n++ + 5, sx * 9.4, -1.9, sx > 0 ? -2 : 2); }
+      b.box(-7.6, 0, -14.6, 2.4, .8, .8, TRIM); b.cyl(-7.6, .8, -14.6, .5, .3, 0xffffff, 1, 12); b.cyl(-7.6, 1.1, -14.6, .36, .26, 0xffffff, 1, 12); b.cyl(-7.6, 1.36, -14.6, .22, .22, 0xff9ab8, 1, 12);              // the cake
       c.amb.push(ambient({ n: 50, col: 0xffe9a0, size: .1, area: 10, h: 6 }));
     } },
 
