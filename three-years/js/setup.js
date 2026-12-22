@@ -100,6 +100,6 @@ export function setup(ctx) {
       this.cam();
     },
   };
-  ctx.onPhoto = () => { hud.remove(); for (let i = 0; i < 2; i++) { stems.set(i, 0, -9, 0, 0); bqs.set(i, 0, -9, 0, 0); chairs.set(i, 0, -9, 0, 0); } stems.flush(); bqs.flush(); chairs.flush(); };
+  ctx.onPhoto = () => { hud.remove(); for (let i = 0; i < 2; i++) { bqs.set(i, 0, -9, 0, 0); chairs.set(i, 0, -9, 0, 0); } for (let i = 0; i < 2 + BENCH; i++) stems.set(i, 0, -9, 0, 0); stems.flush(); bqs.flush(); chairs.flush(); };
   return api;
 }

@@ -59,7 +59,7 @@ Built with the `Batch` helper in `kit.js`: every static piece of a level is merg
 ## 5. Colour
 
 - **Saturated and warm**, in the SNES register. Daytime levels: blue sky into a cream horizon, greens around `0x6fc25a`.
-- **Only three levels are at night:** Lightscape, Anthony & Nicka's wedding and Noah & Chloe's wedding. Metah's wedding was at night too, but its level is the setting up, which happened during the day. Everything else, including the title screen and the finale, is daytime. Do not turn a level to night without being asked.
+- **Only three levels are at night:** Lightscape, Anthony & Nicka's wedding and Noah & Chloe's wedding. Metah's wedding was at night too, but its level is the setting up, which happened during the day; only its polaroid is after dark (`night` on the level, which rebuilds the scenery with `build(b, c, true)` just before the photo). Everything else, including the title screen and the finale, is daytime. Do not turn a level to night without being asked.
 - **Night means properly dark, but readable.** Sky near `0x05071c` into `0x151d58`, hemisphere light about 1.5, sun (moon) about 1.1, fog matched to the horizon. The glowing things in the level (fairy lights, installations, lamps) should be what stands out. A first pass with light levels near 1.0 was called too dark; the original dusk-blue (`0x1c2470` sky, lights at 2.5) was called too bright.
 - **Night levels set `tint`** on the level object (around `0xc8ccf4`), which cools the character sprites so they sit in the scene instead of glowing.
 - **Accent set** used for party lights and UI highlights: gold `0xffd27a`, pink `0xff7ab6`, sky `0x7ad7ff`, mint `0x9bff9b`.
@@ -147,7 +147,7 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 | Reference games | *Secret of Mana*, *Tunic*, *Little Devil Inside*, *The Legend of Zelda*. |
 | "How we usually do our cool 3D games" | An earlier 3D game with a diorama feel, probably deleted. The diorama view is the thing to keep building on. |
 | The two leads | See section 3. Named NUNU and TEK. Nunu is the stylised one: pink hair, red antlers. |
-| How dark is night | See section 5. Night only for Lightscape, Anthony & Nicka's and Noah & Chloe's. Metah's level is daytime. |
+| How dark is night | See section 5. Night only for Lightscape, Anthony & Nicka's and Noah & Chloe's. Metah's level is daytime, with a night polaroid. |
 | Voice | The deadpan NPC tone is right. |
 
 ## Per-level mood (from the owner)

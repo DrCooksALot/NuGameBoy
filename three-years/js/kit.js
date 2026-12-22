@@ -185,7 +185,7 @@ export function makeChar(o = {}) {
   let sunNow = null; const layShadow = () => { const [lx, , lz] = sunNow = Look.sunDir(), k = 1.35; cast.matrixAutoUpdate = false; cast.matrix.set(.5, -lx * k, 0, 0, 0, 0, 1, .012, .5 * Math.sign(lx), -(lz + .12) * k, 0, .04, 0, 0, 0, 1); cast.matrixWorldNeedsUpdate = true; }; layShadow();       // a sheared quad: the feet stay put, the head falls away from the light
   sh.position.y = .03; sh.add(cast); g.add(sh); const base = sp.material.color.clone();
   if (o.scale) g.scale.setScalar(o.scale);
-  return { g, body, sp, sh, ph: Math.random() * 6, face: 0, y: 0, vy: 0, cheer: 0, hold: null,
+  return { g, body, sp, sh, tint(hex) { base.set(hex); }, ph: Math.random() * 6, face: 0, y: 0, vy: 0, cheer: 0, hold: null,
     // speed 0..1 drives the two-frame walk; face picks front / back / side; y is jump height
     anim(dt, speed = 0) {
       this.ph += dt * (5 + speed * 7); const walking = speed > .05, step = walking && Math.sin(this.ph) > 0 ? 1 : 0;
@@ -203,7 +203,8 @@ export function makeChar(o = {}) {
 export function prop(kind) {
   const g = new THREE.Group(), b = new Batch();
   const glass = (x) => { b.cyl(x, 0, 0, .05, .02, 0xffffff, 1, 6, 1.4); b.cyl(x, .02, 0, .012, .14, 0xffffff, 1, 5, 1.4); b.cyl(x, .16, 0, .012, .09, 0xffb3c4, 8, 8, 1.5); };
-  if (kind === 'toast') { glass(-.09); glass(.09); }
+  if (kind === 'bouquet') { b.cyl(0, -.14, 0, .03, .27, 0xf6ecd8, 4, 8); b.box(0, 0, .07, .12, .04, .04, 0xff9ab8); [[-.1, .16], [.1, .16], [0, .2], [-.05, .27], [.07, .28]].forEach(([x, y], i) => b.ball(x, y, .02 * (i % 2), .075, [0xff5f8f, 0xffffff, 0xb08af4][i % 3], .95)); for (const x of [-.15, .15]) b.ball(x, .1, -.02, .05, 0x4fae6a); }
+  else if (kind === 'toast') { glass(-.09); glass(.09); }
   else if (kind === 'lantern') { b.ball(0, .12, 0, .13, 0xffd77e, 3); b.cyl(0, .23, 0, .05, .04, 0x3b3030, 1, 6); b.cyl(0, 0, 0, .07, .03, 0x3b3030, 1, 6); }
   else if (kind === 'croissant') { b.ball(-.1, .1, 0, .08, 0xd99a4a); b.ball(0, .14, 0, .1, 0xe0a85a); b.ball(.1, .1, 0, .08, 0xd99a4a);
     b.box(-.75, -1.05, -.75, .9, 1.25, .16, 0x2f8a80); b.box(.75, -1.05, -.75, .9, 1.25, .16, 0x2f8a80); b.box(-.75, .2, -.75, .9, .14, .2, 0x3aa598); b.box(.75, .2, -.75, .9, .14, .2, 0x3aa598); }
