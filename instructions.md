@@ -148,7 +148,9 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 | New Orleans | Sunny and rainy on alternate days: showers roll in and out while you walk the Quarter. A giant red steamboat. They stayed in the French Quarter the whole time. |
 | A Day at the Spa | QC NY on Governors Island, daytime. Replaces Waiting for Godot. Three swimming games in one pool (rings, a race, going under together). Sourced: restored brick army barracks, heated outdoor pools facing lower Manhattan, a pool with music underwater, a sauna with the skyline cut out of wood. Guessed: the deck layout, loungers, the orange ferry passing. |
 
-## Weddings are dances (from the owner)
+## Weddings were dances (superseded: see "Each wedding is its own game")
+
+Kept for the record of what the owner asked for at the time. No level uses the dance now.
 
 Every wedding level is a dance, and it is a **couples dance**: the two leads dance with each other, not side by side in time. The old three-lane falling-note game was rejected as a "guitar hero rip off" and removed. Do not bring back lanes or falling notes.
 
