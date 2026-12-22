@@ -270,6 +270,8 @@ const MODELS = {
   lantern(b) { b.ball(0, 0, 0, .24, 0xffffff, 0, 1.15); b.cyl(0, .24, 0, .1, .06, 0x55402a, 1, 6); b.cyl(0, -.32, 0, .1, .06, 0x55402a, 1, 6); b.box(0, .3, 0, .02, .16, .02, 0x55402a); },
   beignet(b) { b.box(0, -.14, 0, .36, .22, .36, 0xf0c888, .3); b.box(0, .08, 0, .3, .06, .3, 0xffffff, .3); },
   beads(b) { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; b.ball(Math.cos(a) * .26, Math.sin(a) * .26, 0, .07, [0xb04ad9, 0x4fae6a, 0xffd27a][i % 3]); } },
+  stem(b) { b.ball(0, .1, 0, .17, 0xffffff); for (let k = 0; k < 5; k++) b.ball(Math.cos(k * 1.257) * .15, .08, Math.sin(k * 1.257) * .15, .1, 0xffffff); b.ball(0, .2, 0, .08, 0xfff2a8); b.cyl(0, -.4, 0, .035, .42, 0xbfffc8, 1, 5); },
+  chairw(b) { b.box(0, 0, 0, .46, .46, .46, 0xffffff); b.box(0, .46, -.2, .46, .56, .07, 0xffffff); },
   petal(b) { b.ball(0, 0, 0, .2, 0xff9ab8, 0, .4); b.ball(.06, .03, 0, .1, 0xffc4d6, 0, .4); },
   bouquet(b) { for (const [x, y, z, c] of [[0, .12, 0, 0xffffff], [-.14, .04, .04, 0xff9ab8], [.14, .04, -.04, 0xffd27a], [0, .02, .14, 0xff7ab6], [0, .02, -.14, 0xffffff]]) b.ball(x, y, z, .13, c); b.cyl(0, -.34, 0, .05, .3, 0x4fae6a, 2.4, 6); },
   drop(b) { b.ball(0, -.08, 0, .15, 0x7ab8f0); b.cone(0, 0, 0, .12, .26, 0x7ab8f0, 8); },
@@ -283,7 +285,7 @@ const MODELS = {
   pine(b) { pine(b, 0, 0, 1); },
   lamp(b) { b.cyl(0, 0, 0, .07, 3, 0x3b3b4a, 1, 6); b.box(-.4, 2.9, 0, .9, .07, .07, 0x3b3b4a); b.box(-.8, 2.74, 0, .34, .14, .2, 0xffe9a0); },
 };
-const UNLIT = new Set(['lantern', 'beads', 'ticket', 'puck', 'key', 'frame', 'glove']), TINT = new Set(['car', 'puck', 'koi']), modelGeo = new Map();
+const UNLIT = new Set(['lantern', 'beads', 'ticket', 'puck', 'key', 'frame', 'glove', 'stem']), TINT = new Set(['car', 'puck', 'koi', 'stem']), modelGeo = new Map();
 function modelGeometry(shape) { let g = modelGeo.get(shape); if (!g) { const b = new Batch(); b.lo = true; MODELS[shape](b); g = keep(b.geo()); modelGeo.set(shape, g); } return g; }
 
 export function items(n, shape = 'coin', col = 0xffd77e, k = 2) {

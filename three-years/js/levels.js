@@ -43,7 +43,7 @@ export const LEVELS = [
     caption: 'taken by two strangers who also love Spirited Away', kicker: 'December 2023 · Brooklyn Botanic Garden', title: 'Lightscape', sub: 'a secret garden, lit in neon. one missing glove.',
     game: 'explore', icon: '✦', stars: [8, 16, 24],
     how: 'Take photos together at the glowing frames around the garden: stand in one and press A.\nThen ask couples (A) until one will take a picture of you both, and lead them to the fountain.\nMind the other visitors and the squirrels; dash (A) past them. There is a hot toddy cart. Somewhere there is a glove.',
-    P: { col: [0xffd77e, 0xff9a62], bounds: [-22.5, 8.4, -33.4, 25.2], goal: { x: 4, z: 2.9 },
+    P: { col: [0xffd77e, 0xff9a62], bounds: [-22.5, 8.4, -33.4, 25.2], goal: { x: 6.7, z: 2.9 },
       // the photo quest: stand in the frame together and press A. pressing as the frame swells is a perfect shot
       photos: [{ x: 4, z: 22.9, name: 'the entrance' }, { x: 7.3, z: 7.2, name: 'the koi pond' }, { x: 7.3, z: -1.6, name: 'the Palm House' }, { x: -4.8, z: .65, name: 'the Winter Cathedral' },
         { x: -9, z: -16, name: 'Sea of Light' }, { x: -9, z: -30.2, name: 'the Supernova' }, { x: -18.8, z: -17.4, name: 'the rose garden' }, { x: -13.2, z: 4.8, name: 'the toddy cart' }],
@@ -224,12 +224,13 @@ export const LEVELS = [
     } },
 
   /* ───────────── 3 · METAH'S WEDDING — a garden ceremony in Portland ───────────── */
-  { id: 'metah', tint: 0xd0ccf6, shot: [0, .4], prop: 'toast', caption: 'a slow dance by the lake',
+  { id: 'metah', tint: 0xd0ccf6, shot: [0, 2.6], prop: 'bouquet', caption: 'we set the whole thing up',
     outfit: { him: { top: 0x2a2a33, legs: 0x2a2a33, tie: 0xc9b6e6 }, her: { top: 0xf2c9c2, dots: 0xd9628a } },
-    kicker: 'August 24, 2024 · Portland, Oregon', title: "Metah's Wedding", sub: 'a white tent, a lake, a bathroom up a hill.',
-    game: 'dance', icon: '❀', stars: [25, 50, 80],
-    how: 'A slow dance on the lawn by the lake. You dance together: one of you leads a move, the other answers it on the next beat.\nWhen it is your lead, pick any move as the ring closes. When you follow, copy the move in the bubble as the ring closes.\n◀ ▶ step · ▼ dip · A when it says together',
-    P: { time: 46, bpm: 112, moves: ['LEFT', 'RIGHT', 'DOWN', 'A'], at: [0, 1.4], cam: [0, 4.2, 11.6, 0, 2.5, 0], col: 0xff9ab8 },
+    kicker: 'August 24, 2024 · Portland, Oregon', title: "Metah's Wedding", sub: 'a white tent, a lake, and a lot of setting up.',
+    game: 'setup', icon: '❀', stars: [20, 40, 65],
+    how: 'Guests arrive in an hour and nothing is set up.\nFLOWERS: take stems from the buckets and lay them on the bench. When the bench matches a ticket, press A three times to tie it, then carry the bouquet to that table.\nCHAIRS: carry them from the stack to the markers by the aisle.\nA take / set down · B dash, or toss what you hold',
+    P: { time: 80, col: 0xff9ab8, bounds: [-12.6, 12.6, -3.3, 6.2], cols: [0xff5f8f, 0xffffff, 0xb08af4], tables: [[-7.4, -1.6], [7.6, -1.6], [-10.4, 2.2]], bench: [3.4, 5], stack: [10.8, 3.6],
+      buckets: [[-4.6, 5.3, 0], [-3.2, 5.3, 1], [-1.8, 5.3, 2]], spots: [-1, 1].flatMap((sx) => [0, 1].flatMap((r) => [0, 1].map((k) => [sx * (1.7 + k * 1.05), -1.5 + r * 1.3, Math.PI]))) },
     build(b, c) {
       sky(0x06071e, 0x1a1c58, 0x141640, 700); lights(0x8088dc, 0x2a4a3c, 1.5, 0xffd8b0, 1.15, -5, 10, 7); fog(0x141640, 34, 110); orb(-50, 44, -120, 6, 0xe8ecff, 1.2);
       turf(200, 200, 0x2c6a4c);                                                                                               // the big lawn: the reception is right here, next to the lake
@@ -252,14 +253,20 @@ export const LEVELS = [
       b.cyl(0, 2.7, TZ, 4.9, 1.9, 0xffffff, .001, 4); b.ball(0, 4.65, TZ, .14, 0xffe9b0, 1.25);
       for (const sz of [-1, 1]) b.box(0, 2.42, TZ + sz * 2.3, 6.8, .34, .06, 0xf2efe6); for (const sx of [-1, 1]) b.box(sx * 3.3, 2.42, TZ, .06, .34, 4.7, 0xf2efe6);
       for (let k = 0; k <= 12; k++) b.dot(-3.3 + k * .55, 2.34, TZ + 2.36, .06, 0xffe9b0, 1.25);
-      b.box(0, .01, TZ + 3.4, 1.6, .03, 6.6, 0xf6ecd8);                                                                          // the aisle runner, out of the tent and onto the lawn
+      b.box(0, .01, TZ + 4, 1.6, .03, 7.8, 0xf6ecd8);                                                                          // the aisle runner, out of the tent and onto the lawn
       b.box(-1.1, 0, TZ - 1.7, .12, 2.1, .12, 0xffffff); b.box(1.1, 0, TZ - 1.7, .12, 2.1, .12, 0xffffff); b.box(0, 2.1, TZ - 1.7, 2.4, .14, .14, 0xffffff);   // a small arch at the back of it, the lake behind
       for (let i = 0; i < 7; i++) b.ball(-1.05 + i * .35, 2.26 + Math.sin(i * 1.3) * .1, TZ - 1.62, .2, [0xff9ab8, 0xffffff, 0xd9628a, 0x8fbf7a][i % 4]);
-      person(3, 0, TZ - 1.2, 0, 0, { top: 0x2a2a33 });
-      let n = 0; for (const sx of [-1, 1]) for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) { const x = sx * (1.5 + k * .95), z = TZ + .9 - r * 1.1; chair(b, x, z, Math.PI); if ((n++ * 7) % 4) person(n, x, z + .05, Math.PI); }
       /* the reception: round tables on the lawn, lights strung from the tent out over them */
-      [[-7.4, -2.2], [7.6, -2], [-10.4, 1.2]].forEach(([x, z], i) => { b.cyl(x, 0, z, .12, .72, 0x8a8a96, 1, 6); b.cyl(x, .72, z, 1, .07, 0xf6f2ea, 1, 12); b.cyl(x, .5, z, 1.02, .22, 0xe8e2d6, 1, 12); b.cyl(x, .79, z, .1, .2, 0xff9ab8, .7, 6); b.dot(x + .3, .9, z + .1, .06, 0xffe9b0, 1.25);
-        person(20 + i * 3, x - .9, z - .7, .6); person(21 + i * 3, x + .95, z - .55, -.7); if (i % 2) person(22 + i * 3, x, z - 1.15, 0); });
+      const Q = c.P; c.spawn = { x: 0, z: 2.6 };
+      Q.tables.forEach(([x, z], i) => { b.cyl(x, 0, z, .12, .72, 0x8a8a96, 1, 6); b.cyl(x, .72, z, 1, .07, 0xf6f2ea, 1, 12); b.cyl(x, .5, z, 1.02, .22, 0xe8e2d6, 1, 12); b.dot(x, .86, z, .07, 0xffe9b0, 1.25); c.colliders.push({ x, z, r: 1.05 });
+        b.cyl(x + 1.25, 0, z - .5, .04, 1.5, 0xfff6e6, 1, 5); sign(String(i + 1), x + 1.25, 1.5, z - .5, .5, .5, { bg: '#fff6e6', fg: '#2a1f5c', border: '#2a1f5c' }); });
+      /* the work: three buckets of stems, the arranging bench, a stack of chairs, and markers where the chairs go */
+      Q.buckets.forEach(([x, z, k]) => { b.cyl(x, 0, z, .34, .55, 0x8a94a8, 1.15, 10); b.cyl(x, .5, z, .36, .06, 0x3a7a56, 1, 10); for (let j = 0; j < 6; j++) { const a = j * 1.05; b.cyl(x + Math.cos(a) * .18, .5, z + Math.sin(a) * .18, .025, .4, 0x4fae6a, 1, 4); b.ball(x + Math.cos(a) * .2, .98 + (j % 2) * .1, z + Math.sin(a) * .2, .13, Q.cols[k], .8); } c.colliders.push({ x, z, r: .4 }); });
+      const [bx, bz] = Q.bench; b.box(bx, 0, bz, 2.6, .78, 1, 0x8a6a4a); b.box(bx, .78, bz, 2.8, .08, 1.15, 0xc8a070); b.box(bx + 1, .86, bz + .2, .5, .05, .3, 0xd9628a); b.cyl(bx - 1.05, .86, bz + .25, .09, .16, 0xf2efe6, 1, 8); for (const dx of [-.7, .7]) c.colliders.push({ x: bx + dx, z: bz, r: .7 });
+      sign('FLOWERS', bx, .42, bz + .52, 1.7, .4, { bg: '#fff6e6', fg: '#d9628a', border: '#d9628a' });
+      const [kx, kz] = Q.stack; for (let j = 0; j < 5; j++) { b.box(kx, j * .14, kz, .5, .1, .5, 0xffffff); b.box(kx + .22, j * .14, kz, .06, .62, .5, 0xf2efe6, 0, 0, 0, .12); } c.colliders.push({ x: kx, z: kz, r: .55 });
+      for (const [x, z] of Q.spots) { b.box(x, .012, z, .56, .012, .56, 0xfff6e6); b.box(x, .014, z, .44, .012, .44, 0x2c6a4c); b.dot(x, .08, z, .05, 0xffe9b0, 1.2); }
+      for (const sx of [-1, 1]) c.colliders.push({ x: sx * 10.5, z: -1.2, r: .15 });
       b.box(-5.6, 0, -4.6, 2.4, .8, .8, 0xf6f2ea); for (let k = 0; k < 5; k++) b.cyl(-6.5 + k * .45, .8, -4.6, .09, .24, [0xffd27a, 0xff9ab8, 0xc9b6e6][k % 3], .8, 6);   // the drinks table
       for (const sx of [-1, 1]) { b.cyl(sx * 10.5, 0, -1.2, .08, 4.2, 0xfff6e6, 1, 6); stringLights(b, sx * 3.3, TZ + 2.3, sx * 10.5, -1.2, 3.4, [0xffd27a, 0xffffff], 12, .8); }
       stringLights(b, -10.5, -1.2, 10.5, -1.2, 4.2, [0xffd27a, 0xffffff, 0xff9ab8], 22, 1.2);

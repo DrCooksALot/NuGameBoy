@@ -142,7 +142,7 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 |---|---|
 | Lightscape | Neon lights covering the botanic garden. An Alice in Wonderland light show in a secret garden. Cool and fun. Built as: neon-edged paths, colour-lit trees, oversized glowing mushrooms and flowers, a rainbow light tunnel, drifting pink and cyan lights. |
 | The Heist | Super goofy, not tense. The grow room is grey and white, with orange shelving being taken apart, lots of grow lights, and pumps. The guard is a friend: if he catches you he says something and looks away. No fine, no dropped gear, no stun. |
-| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). |
+| Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). The owner found the dance boring and said they spent a lot of the day setting up, so this level is now a kitchen-chaos setup game (`setup`): match flower tickets on a bench, tie bouquets, carry them to numbered tables, set out chairs. The other two weddings still use the dance, pending the owner's pick of a replacement. |
 | Anthony & Nicka's Wedding | At night, at The Hampton Maid in Hampton Bays. The windmill is the thing that must be recognisable; white tent on the lawn, dance floor out front under string lights. Sourced: the vintage windmill, large outdoor evening weddings under a tent, rooms on the property. Guessed: the inn's exact look (long, low, grey shingle, white trim), the hedge and hydrangeas, the tent's size and position. |
 | Noah & Chloe's Wedding | In New Orleans, at night, at a mansion on the bayou. It was the reason for the New Orleans trip. Its own level, right after New Orleans. The owner gave only "a mansion on the bayou"; everything else is a guess: white columns and two galleries, live oak and cypress with moss, dock, moon on the water, brass band, beignets. |
 | New Orleans | Sunny and rainy on alternate days: showers roll in and out while you walk the Quarter. A giant red steamboat. They stayed in the French Quarter the whole time. |
@@ -164,7 +164,7 @@ How it works (`three-years/js/dance.js`):
 
 Ask about these one level at a time; do not guess in bulk.
 
-1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Still to ask: Happy Birthday. Also the date of the spa day.
+1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Happy Birthday stays as it is (owner's call). Still to ask: the date of the spa day; which games replace the dance at the other two weddings.
 2. **Sprite detail:** keep 24 × 30, or go larger? More animation for the leads (sitting, hugging, dancing)?
 3. **Type:** stay with Courier New, or bundle a real pixel font?
 4. **Shell colour:** keep the periwinkle body?
