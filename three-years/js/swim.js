@@ -45,7 +45,7 @@ export function swim(ctx) {
   const glide = (c, x, z, dt) => { const p = c.g.position, k = 1 - Math.exp(-4 * dt); p.x += (x - p.x) * k; p.z += (z - p.z) * k; };
   const sink = (c, to, dt) => { c.y += (to - c.y) * (1 - Math.exp(-9 * dt)); };
 
-  me.y = pal.y = WY;
+  me.sh.visible = pal.sh.visible = false; me.y = pal.y = WY;
   const api = {
     cam() { const x = cx + (mp.x - cx) * .22, v2 = P.cam || [6.4, 9.4, 1.1, -2.2]; Cam.set(x, v2[0], Z1 + v2[1], x, v2[2], cz + v2[3]); },
     dispose() { me.y = pal.y = 0; },

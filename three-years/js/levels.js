@@ -2,6 +2,7 @@
 // Everything static is baked into one mesh per level, so detail costs vertices, not draw calls.
 import { THREE, scene, world } from './engine.js';
 import { turf, island, tree, pine, lamp, house, stringLights, sky, lights, orb, ambient, makeChar, critter, sign, items, Batch } from './kit.js';
+import { stand } from './look.js';
 import { NOLA } from './nola.js';
 
 const fog = (c, a, b) => { scene.fog = new THREE.Fog(c, a, b); };
@@ -13,7 +14,7 @@ const IRON = 0x24222c, WOOD = 0x8a5a36;
 const SKINS = [0xe6b596, 0xd59a70, 0xb9794f, 0xf0c8a4, 0x9a6a48], HAIRS = [0x1a1412, 0x3a2a20, 0x6b3a24, 0xc8a050, 0x555060], TOPS = [0xe5484d, 0x3d8bd9, 0xf2efe6, 0xffd27a, 0x4fae6a, 0x8a5ad0, 0x2a2a33, 0xff9ab8];
 function person(i, x, z, face = 0, y = 0, o = {}) {
   const c = makeChar({ skin: SKINS[i % 5], hair: HAIRS[(i * 3) % 5], top: TOPS[(i * 5) % 8], legs: [0x2a2a33, 0x3b4a8a, 0x6a5240][i % 3], style: ['short', 'long', 'bun', 'curly'][i % 4], ...o });
-  c.g.position.set(x, y, z); c.face = face; c.anim(0, 0); c.sh.visible = y === 0; world.add(c.g); return c;
+  c.g.position.set(x, y, z); c.face = face; c.anim(0, 0); c.sh.visible = false; if (y === 0) stand(x, z); world.add(c.g); return c;          // a guest never moves, so their shadow is baked
 }
 /* a white pop-up vendor canopy with a table of goods */
 function tent(b, x, z, ry, goods = 0xe5484d) {
@@ -81,8 +82,8 @@ export const LEVELS = [
       const BRICK = 0xa8604e, STONE = 0xd8cab8, WATER = 0x161e52, PATH = 0x8f90a4, GLOBE = [0xff7ab6, 0x7ad7ff, 0xffd77e, 0x9bffb0], NEON = [0xff3fa4, 0x3fe0ff, 0xb46bff, 0x7dff6a, 0xffd23f, 0xff7a3f];
       /* Lily Pool Terrace */
       b.box(4, 0, 1, 9.6, .06, 24.8, BRICK);
-      const pool = (z0, z1, round) => { const zc = (z0 + z1) / 2, len = z1 - z0; b.box(4, .06, zc, 4, .1, len + .8, STONE); b.box(4, .1, zc, 3.2, .08, len, WATER);
-        if (round) { b.cyl(4, .06, z0, 2, .1, STONE, 1, 14); b.cyl(4, .1, z0, 1.6, .08, WATER, 1, 14); }
+      const pool = (z0, z1, round) => { const zc = (z0 + z1) / 2, len = z1 - z0; b.box(4, .06, zc, 4, .1, len + .8, STONE); b.water(() => b.box(4, .1, zc, 3.2, .08, len, WATER));
+        if (round) { b.cyl(4, .06, z0, 2, .1, STONE, 1, 14); b.water(() => b.cyl(4, .1, z0, 1.6, .08, WATER, 1, 14)); }
         { const a = z0 + 1.35, e = z1 - 1.35, n = Math.ceil((e - a) / 1.2); for (let k = 0; k <= n; k++) c.colliders.push({ x: 4, z: a + (e - a) * k / n, r: 1.75 });
           for (const zz of round ? [z1] : [z0, z1]) for (const sx of [-1, 1]) c.colliders.push({ x: 4 + sx * 1.45, z: zz + (zz === z0 ? .15 : -.15), r: .55 }); if (round) c.colliders.push({ x: 4, z: z0, r: 1.75 }); }
         for (let z = z0 + .6; z < z1; z += 1.25) for (const sx of [-1, 1]) b.dot(4 + sx * 1.9, .2, z, .05, 0xffe9b0, 1.25);                    // you cannot walk on water; lights along the rim
@@ -91,10 +92,10 @@ export const LEVELS = [
       const koi = items(12, 'koi', [0xff7a2a, 0xffffff, 0xffb347, 0xff5a3a]);                                           // the koi, circling under the lights
       c.amb.push({ update(dt, t) { for (let i = 0; i < 12; i++) { const south = i % 2, zc = south ? 6.95 : -5.6, a = t * (.35 + (i % 5) * .07) * (i % 3 ? 1 : -1) + i * 1.7, rx = .5 + (i % 4) * .28, rz = 1.2 + (i % 3) * .85;
         koi.set(i, 4 + Math.cos(a) * rx, .2, zc + Math.sin(a) * rz, 1.25, Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz) + (i % 3 ? 0 : Math.PI)); } koi.flush(); } });
-      b.cyl(4, .02, .65, 2.7, .06, STONE, 1, 22); b.cyl(4, .08, .65, 1.6, .16, STONE, 1, 18); b.cyl(4, .2, .65, 1.35, .06, WATER, 1, 18);                                               // the round fountain between them
+      b.cyl(4, .02, .65, 2.7, .06, STONE, 1, 22); b.cyl(4, .08, .65, 1.6, .16, STONE, 1, 18); b.water(() => b.cyl(4, .2, .65, 1.35, .06, WATER, 1, 18));                                               // the round fountain between them
       b.cyl(4, .2, .65, .34, .5, 0xf2efe6, .8, 10); b.ball(4, .86, .65, .3, 0xf2efe6); for (let k = 0; k < 6; k++) b.dot(4 + Math.cos(k * 1.05) * .2, 1.1 + (k % 3) * .22, .65 + Math.sin(k * 1.05) * .2, .05, 0xdff4ff, 1.25);
       c.colliders.push({ x: 4, z: .65, r: 1.3 });
-      b.box(4, 0, -11.7, 9.6, .3, 1.1, STONE); b.box(4, 0, -12.5, 9.6, .6, .8, STONE); b.box(4, .6, -13.2, 9.6, 1, .5, STONE); b.cyl(4, .3, -11.9, 1, .5, STONE, 1, 12); b.cyl(4, .78, -11.9, .8, .04, WATER, 1, 12);   // north steps and wall fountain
+      b.box(4, 0, -11.7, 9.6, .3, 1.1, STONE); b.box(4, 0, -12.5, 9.6, .6, .8, STONE); b.box(4, .6, -13.2, 9.6, 1, .5, STONE); b.cyl(4, .3, -11.9, 1, .5, STONE, 1, 12); b.water(() => b.cyl(4, .78, -11.9, .8, .04, WATER, 1, 12));   // north steps and wall fountain
       for (const z of [-7, -4, 5.2, 8.4]) { b.box(.2, 0, z, .5, .44, 1.5, 0x6a4a30); b.box(-.05, .44, z, .1, .4, 1.5, 0x6a4a30); c.colliders.push({ x: .2, z, r: .7 }); }
       for (const z of [-10, -2.4, 3.6, 11.4]) for (const x of [-.4, 8.5]) { lamp(b, x, z, 0xffe9b0, 2.4); if (x < 0) c.colliders.push({ x, z, r: .2 }); }
       /* the Palm House, along the east side: glass walls, white ribs, the curved end facing the fountain */
@@ -247,7 +248,7 @@ export const LEVELS = [
       sky(0x06071e, 0x1a1c58, 0x141640, 700); lights(0x8088dc, 0x2a4a3c, 1.5, 0xffd8b0, 1.15, -5, 10, 7); fog(0x141640, 34, 110); orb(-50, 44, -120, 6, 0xe8ecff, 1.2);
       turf(200, 200, 0x2c6a4c);                                                                                               // the big lawn: the reception is right here, next to the lake
       /* the lake, straight ahead, with the moon on it */
-      b.box(0, .02, -52, 240, .04, 84, 0x223a8c); b.box(0, .03, -9.9, 240, .05, .9, 0x7a7460);
+      b.water(() => b.box(0, .02, -52, 240, .04, 84, 0x223a8c)); b.box(0, .03, -9.9, 240, .05, .9, 0x7a7460);
       for (let k = 0; k < 16; k++) b.box(-9 - k * 2.1 + Math.sin(k * 2.1) * 1.4, .05, -13 - k * 4.4, 1.6 - k * .05, .02, .16, 0xdfe6ff, 0, 1.1);
       for (const [x, z, r2] of [[40, -108, 26], [86, -100, 22], [-84, -104, 24], [0, -116, 20]]) b.ball(x, -8, z, r2, 0x14302e, 0, .45);      // the far shore
       /* one side: a giant hill */
@@ -378,7 +379,7 @@ export const LEVELS = [
       b.cyl(-13.4, 0, -9.6, .75, 3, BARK, .7, 8); for (const [x, y, z, r] of [[-13.4, 4.6, -9.6, 3.2], [-10.9, 4.1, -9, 2.2], [-15.6, 4.2, -10.6, 2.4], [-12.6, 5.4, -11.4, 2.4]]) { b.ball(x, y, z, r, 0x1f5a3c, 0, .6); moss(x, y - r * .3, z, 6, r); }
       /* the bayou: still dark water, cypress standing in it, a dock with lanterns */
       const BX = 7.6;
-      b.box(BX + 30, .02, -22, 60, .04, 70, 0x1c5a6e); b.box(BX + .2, .03, -22, .7, .05, 70, 0x3a7a56);
+      b.water(() => b.box(BX + 30, .02, -22, 60, .04, 70, 0x1c5a6e)); b.box(BX + .2, .03, -22, .7, .05, 70, 0x3a7a56);
       orb(30, 17, -62, 3.2, 0xfff2c8); for (let k = 0; k < 11; k++) b.box(BX + 9.5 - k * .5 + (k % 3) * .7, .05, -30 + k * 2.4, 2.6 - (k % 4) * .5, .02, .22, 0xcfe0ff, 0, .75);   // the moon, and its trail on the water
       for (let k = 0; k < 16; k++) { const x = BX + 1.2 + (k * 2.7) % 9, z = -1.5 - k * 1.9; b.cyl(x, .05, z, .34, .02, 0x3f9a52, 1, 7); if (k % 3 === 0) b.ball(x + .1, .14, z, .12, 0xff9ab8, .3); }
       for (const [x, z, h] of [[BX + 3.4, -15.5, 6.4], [BX + 7.4, -11, 5.6], [BX + 5.6, -21.5, 7], [BX + 10.6, -17.5, 6], [BX + 1.6, -24.5, 6.6], [BX + 12, -7, 5.2]]) {
@@ -419,12 +420,12 @@ export const LEVELS = [
       b.box(0, -.5, 5.3, 44, .5, 7.4, DECK); b.box(0, -.5, -7.5, 44, .5, 3, DECK); for (const sx of [-1, 1]) b.box(sx * 14.8, -.5, -2.2, 14.4, .5, 7.6, DECK);
       for (let x = -21; x <= 21; x += 3) { b.box(x, .001, 5.3, .04, .01, 7.4, 0xc8c0b0); b.box(x, .001, -7.5, .04, .01, 3, 0xc8c0b0); if (Math.abs(x) > 8) b.box(x, .001, -2.2, .04, .01, 7.6, 0xc8c0b0); }
       for (const z of [-8, 4, 7]) b.box(0, .001, z, 44, .01, .04, 0xc8c0b0); for (const z of [-5, -2, 1]) for (const sx of [-1, 1]) b.box(sx * 15, .001, z, 14, .01, .04, 0xc8c0b0);
-      b.box(0, -.72, -2.2, 15.2, .5, 7.6, 0x38bcd8); for (let k = 0; k < 9; k++) b.box(-6 + (k * 5.3) % 12.4, -.215, -5.2 + (k * 2.9) % 6, 1.6 + (k % 3) * .7, .005, .1, 0x9fe8ff);
+      b.water(() => b.box(0, -.72, -2.2, 15.2, .5, 7.6, 0x38bcd8)); for (let k = 0; k < 9; k++) b.box(-6 + (k * 5.3) % 12.4, -.215, -5.2 + (k * 2.9) % 6, 1.6 + (k % 3) * .7, .005, .1, 0x9fe8ff);
       for (const sz of [-1, 1]) b.box(0, 0, -2.2 + sz * 3.95, 16, .06, .4, COPE); for (const sx of [-1, 1]) b.box(sx * 7.8, 0, -2.2, .4, .06, 8.3, COPE);
       for (const sx of [-1, 1]) for (const dz of [-.25, .25]) { b.cyl(sx * 6.4, -.2, 1.5 + dz, .04, 1.1, 0xc8ccd4, 1, 6); }                                                       // ladder rails
       /* glass rail, a strip of lawn, then the harbour and Manhattan */
       for (let k = -7; k <= 7; k++) b.cyl(k * 3, 0, -8.9, .05, 1, 0xc8ccd4, 1, 6); b.box(0, 1, -8.9, 42.2, .05, .08, 0xc8ccd4); b.box(0, .1, -8.9, 42, .8, .03, 0xdff2fa);
-      b.box(0, -.5, -11.5, 120, .46, 5, 0x5aa860); b.box(0, -.5, -14.2, 120, .5, .6, 0x9a9488); b.box(0, -.9, -80, 400, .5, 132, 0x3a7ab8);
+      b.box(0, -.5, -11.5, 120, .46, 5, 0x5aa860); b.box(0, -.5, -14.2, 120, .5, .6, 0x9a9488); b.water(() => b.box(0, -.9, -80, 400, .5, 132, 0x3a7ab8));
       let q = 5; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 34; i++) { const x = -62 + i * 3.7 + r() * 1.2, h = 9 + r() * 20 * (1 - Math.abs(i - 15) / 24), w = 2.2 + r() * 2; b.box(x, -.6, -92 - r() * 10, w, h, w, [0x8fa6c4, 0x9cb2cc, 0x7f98b8, 0xa8bcd4][i % 4]); if (i % 5 === 2) b.box(x, h - .6, -93, w * .5, 2 + r() * 3, w * .5, 0x8fa6c4); }
       b.cyl(-14, -.6, -90, 3, 34, 0x9cc0dc, .45, 4); b.cyl(-14, 33.4, -90, .14, 9, 0xd8e4f0, .3, 4);                                                                            // the tall one, with its spire
@@ -462,7 +463,7 @@ export const LEVELS = [
     build(b, c) {
       sky(0x5aa2e8, 0xffe8c8, 0xffe8c8); lights(0xdfeeff, 0x7a9a5a, 1.8, 0xfff0d0, 2.2, -4, 9, 5); fog(0xffe8d0, 40, 130); orb(30, 44, -100, 6, 0xfff0d0, 1.2);
       island(b, 12, 0x6fc25a, { edge: 'fence', woods: 0, hills: 0x5aa870 });
-      b.box(0, .015, -52, 160, .02, 80, 0x4a78d0); b.box(0, .02, -12.3, 160, .03, .9, 0xe8d8a8);                                // the lake and its shore
+      b.water(() => b.box(0, .015, -52, 160, .02, 80, 0x4a78d0)); b.box(0, .02, -12.3, 160, .03, .9, 0xe8d8a8);                                // the lake and its shore
       for (let i = 0; i < 9; i++) (i % 2 ? tree : pine)(b, (i < 5 ? -1 : 1) * (15 + (i % 5) * 3.4), 4 - (i % 5) * 4.2, 1.6 + (i % 3) * .5, 0x2f8a5c);
       b.box(0, .02, 0, 2, .03, 16, 0xe8d8b0); b.box(0, .021, 1, 16, .03, 2, 0xe8d8b0);                                          // crossing paths
       const hs = [[-6, -3.5, 0xf6e6c8], [6, -5, 0xc8e0f6], [-6.5, 5, 0xf6d0d8], [6.2, 5.2, 0xf6e6c8]];
@@ -493,7 +494,7 @@ export function titleScene(look1, look2) {
   stringLights(b, -1.8, -.2, 3.2, -1.4, 2.7, PARTY, 12, .7);
   b.box(.65, 0, 2.7, 1.7, .4, .5, WOOD); b.box(.65, .4, 2.5, 1.7, .5, .08, WOOD);                                               // their bench
   for (let i = 0; i < 12; i++) { const a = i * 2.1, r = 2.6 + (i % 4); b.dot(Math.cos(a) * r, .2, Math.sin(a) * r + 1, .07, PARTY[i % 4], 1.2); }
-  b.build();
+  b.build(world, [[-16, 16, -16, 16]]);
   const a = makeChar(look1), t = makeChar(look2); a.g.position.set(.25, 0, 3.3); t.g.position.set(1.05, 0, 3.3); a.face = .3; t.face = -.3; world.add(a.g, t.g);
   return { chars: [a, t], amb: ambient({ n: 80, col: 0xffe9a0, size: .12, area: 7, h: 5 }) };
 }

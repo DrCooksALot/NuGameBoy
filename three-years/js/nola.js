@@ -7,6 +7,7 @@
 // (Iberville and Bienville, between Canal and Conti, are left out to keep the walk short).
 import { THREE, $, world, scene, Input, Cam, UI, Sfx, fade, rumble, clamp } from './engine.js';
 import { Batch, tree, lamp, sky, ambient, makeChar, sign, items, FX } from './kit.js';
+import { sun as lookSun } from './look.js';
 
 const IRON = 0x24222c, WOOD = 0x8a5a36, SLATE = 0x4a4e5a, CREAM = 0xf2efe6;
 const CREOLE = [0xe89a78, 0xf2d27a, 0x9ac0cc, 0xd98a9a, 0xb8d0a0, 0xe8c8a0, 0xc8a8d0, 0xf0b060, 0xa8c8b0], SHUTTERS = [0x2f6a58, 0x2a4a7a, 0x7a2a2a, 0x3a3a44];
@@ -215,7 +216,7 @@ function buildCity(b, c) {
   const R = c.rects.city = [], C = c.circs.city = [], rect = (x0, x1, z0, z1) => R.push([x0, x1, z0, z1]);
   const ASPHALT = 0x55535e, PAVE = 0xb4aca6;
   b.box(0, -.5, -24, 190, .5, 100, ASPHALT); b.box(0, 0, 21.6, 118, .05, 8.2, 0xb08a70); b.box(0, 0, 25.6, 118, .3, .3, 0x8a8480);                         // streets, the brick riverfront, the levee edge
-  b.box(0, -.75, 76, 320, .5, 100, 0x3a7ac8); b.box(0, -.3, 122, 320, .5, 8, 0x4a7a4a); for (let k = -3; k <= 3; k++) b.box(k * 34 + 8, .2, 124, 14, 2 + (k & 1) * 2, 4, 0x8a8a9a);   // the Mississippi, Algiers on the far bank
+  b.water(() => b.box(0, -.75, 76, 320, .5, 100, 0x3a7ac8)); b.box(0, -.3, 122, 320, .5, 8, 0x4a7a4a); for (let k = -3; k <= 3; k++) b.box(k * 34 + 8, .2, 124, 14, 2 + (k & 1) * 2, 4, 0x8a8a9a);   // the Mississippi, Algiers on the far bank
   for (const [name, z] of EW) for (const x of [-27, 9, 45]) { const s = sign(name, x, .03, z, 5.6, 1, { bg: '#55535e', fg: '#e8e2d0', border: '#55535e' }); s.rotation.x = -Math.PI / 2; }
   for (const [name, x] of NS) for (const z of [-22.5, 7.5]) { if (x === 18 && z > 0) continue; const s = sign(name, x + (x === -54 ? 2.6 : 0), .03, z, 5, .95, { bg: '#55535e', fg: '#e8e2d0', border: '#55535e' }); s.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }
   for (const [, x] of NS) for (const [, z] of EW) if (x > -50) lamp(b, x + 2.9, z - 2.9, 0xffd9a0, 2.4);
@@ -331,7 +332,7 @@ function buildPitch(b) {                                           // a windowle
 function buildSwamp(b, c) {                                        // three bayous. Each is one lap long and built to repeat, so a boat that finishes a lap is slid back to the start unseen
   c.courses = COURSES.map((C, ci) => {
     const N = C.L / STEP, far = C.L + 144, mid = SWZ - C.L / 2 - 40, len = C.L + 260, dark = C.night ? .55 : 1, tint = (col) => { const r = (col >> 16) * dark, g = ((col >> 8) & 255) * dark, bl = (col & 255) * dark; return (r << 16) | (g << 8) | (bl | 0); };
-    b.box(C.x, -.5, mid, 150, .4, len, C.water);
+    b.water(() => b.box(C.x, -.5, mid, 150, .4, len, C.water));
     for (const sx of [-1, 1]) { b.box(C.x + sx * 54, -.2, mid, 40, 3.6, len, tint(0x2f5a3a)); b.box(C.x + sx * 60, 3.4, mid, 32, 2.4, len, tint(0x2a4a34)); }
     for (let i = -6; i * STEP < far; i++) { const z = SWZ - i * STEP, j = ((i % N) + N) % N;
       for (const sx of [-1, 1]) { const r = hash(ci * 50 + j * 3 + sx), x = lane(C, z) + sx * (C.hw + 2.8 + r * 1.6);
@@ -359,7 +360,7 @@ function buildSwamp(b, c) {                                        // three bayo
 
 function buildBoat(b, c) {                                         // the cruise: a red sternwheeler, deck plan seen from the river side
   const RED = 0xb0302a, x = BX, z = BZ;
-  b.box(x, -1.9, z - 40, 500, .4, 320, 0x2f5fb0);
+  b.water(() => b.box(x, -1.9, z - 40, 500, .4, 320, 0x2f5fb0));
   b.box(x - .8, -1.5, z, 27, 1.5, 8.6, RED); b.box(x - .8, -.3, z, 27.2, .26, 8.8, 0xffffff); b.box(x, -.06, z, 24.6, .06, 8, 0xb08a5a); for (let k = -5; k <= 5; k++) b.box(x + k * 2.2, 0, z, .05, .01, 8, 0x9a7648);
   for (let k = 0; k <= 30; k++) b.box(x - 12 + k * .8, 0, z - 3.9, .06, .9, .06, 0xffffff); b.box(x, .9, z - 3.9, 24.2, .07, .09, 0xffffff); b.box(x, .45, z - 3.9, 24.2, .04, .04, 0xffffff);
   for (let k = 0; k <= 12; k++) b.box(x - 12 + k * 2, 0, z + 3.9, .06, .8, .06, 0xffffff); b.box(x, .8, z + 3.9, 24.2, .06, .08, 0xffffff);
@@ -663,10 +664,12 @@ export const NOLA = {
   game: 'errands', icon: '⚜', stars: [40, 70, 100],
   how: 'A hotel room in the Quarter. The wedding is tomorrow; today is yours. Write the list, then go cross it off.\nWeed, food and gifts come from any of several shops. The man in the life vest at the steamboat books all three adventures at once: the Hilton, the airboat race, then the steamboat, which ends the day.\nSTICK walk · A talk and buy · B map',
   P: { col: 0xffd27a },
+  lit: [[-70, 70, -60, 45], [RX - 14, RX + 14, RZ - 14, RZ + 14], [PX - 14, PX + 14, PZ - 14, PZ + 14], [BX - 24, BX + 24, BZ - 20, BZ + 14]],      // five sets far apart: each is its own mesh, so the ones you are not in are never drawn
+  zones: [[-170, 170, 45, 150], ...COURSES.map((C) => [C.x - 120, C.x + 120, -1200, 1200])],      // the river and the three bayous: no baked light, but still drawn only when in view
   build(b, c) {
     b.lo = true;
     c.sky = sky(0x4a5ac0, 0xf0b890, 0xd89a78); scene.fog = new THREE.Fog(0xe0b098, 46, 135);
-    c.hemi = new THREE.HemisphereLight(0xdcd0ff, 0x8a7a70, 2.5); c.sun = new THREE.DirectionalLight(0xffe0b0, 2.3); c.sun.position.set(-8, 18, 16); world.add(c.hemi, c.sun);     // kept, so the steamboat can turn the day to dusk
+    c.hemi = new THREE.HemisphereLight(0xdcd0ff, 0x8a7a70, 2.5); c.sun = new THREE.DirectionalLight(0xffe0b0, 2.3); c.sun.position.set(-8, 18, 16); world.add(c.hemi, c.sun); lookSun(-8, 18, 16);     // kept, so the steamboat can turn the day to dusk
     c.rects = {}; c.circs = {}; c.spawn = { x: RX + 1.15, z: RZ + 1.55 };
     buildRoom(b, c); buildCity(b, c); buildPitch(b); buildSwamp(b, c); buildBoat(b, c);
   },

@@ -282,6 +282,7 @@ export function heist(ctx) {
           if ((px - D.x) * (o.x - D.x) < 0 && (o.z < D.z0 || o.z > D.z1)) { o.x = px; o.vx *= BNC; thud(o); }                                              // the wall beside the loading bay
           for (const r of P.racks) if (o.x > r[0] && o.x < r[1] && o.z > r[2] && o.z < r[3]) { if (px <= r[0] || px >= r[1]) { o.x = px; o.vx *= BNC; } else { o.z = pz; o.vz *= BNC; } thud(o); break; }
           if (o.y < 1.25) for (const c of ctx.colliders) { if (c.soft || c === o.col) continue; const ex = o.x - c.x, ez = o.z - c.z, dd = Math.hypot(ex, ez), m = c.r + .2; if (dd < m && dd > .001) { const nx = ex / dd, nz = ez / dd, vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= 1.45 * vn * nx; o.vz -= 1.45 * vn * nz; thud(o); } o.x = c.x + nx * m; o.z = c.z + nz * m; } }
+          if ((px - D.x) * (o.x - D.x) < 0 && (o.z < D.z0 || o.z > D.z1)) { o.x = px; o.vx = Math.sign(px - D.x) * Math.abs(o.vx); }                         // …and nothing it hits may push it out through that wall
           // a tote is a real target: drop through the opening and it is in, clip the edge and it bounces off the rim
           let inBox = false;
           if (!o.T.tote && o.vy < 0) for (const bx of totes) { if (bx.gone || bx.fly || bx.box) continue; const rim = bx.held ? bx.y + .45 : .5, d = Math.hypot(bx.x - o.x, bx.z - o.z); if (d > 1 || o.y > rim + .3 || o.y < rim - .5) continue;
