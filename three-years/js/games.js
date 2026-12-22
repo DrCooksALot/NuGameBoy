@@ -5,6 +5,7 @@ import { SONGS } from './songs.js';
 import { items, FX, makeChar, Batch } from './kit.js';
 export { dance } from './dance.js';        // every wedding: a couples dance
 export { setup } from './setup.js';        // Metah's wedding: flowers and chairs, kitchen-chaos style
+export { bar, parade } from './party.js';   // the other two weddings: cocktail hour, and a second line
 export { swim } from './swim.js';          // the spa: three swimming games in one pool
 export { errands } from './nola.js';      // New Orleans has its own mechanic, kept beside its level
 

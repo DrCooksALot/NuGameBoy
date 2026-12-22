@@ -164,7 +164,7 @@ How it works (`three-years/js/dance.js`):
 
 Ask about these one level at a time; do not guess in bulk.
 
-1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Happy Birthday stays as it is (owner's call). Still to ask: the date of the spa day; which games replace the dance at the other two weddings.
+1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Happy Birthday stays as it is (owner's call). Still to ask: the date of the spa day.
 2. **Sprite detail:** keep 24 × 30, or go larger? More animation for the leads (sitting, hugging, dancing)?
 3. **Type:** stay with Courier New, or bundle a real pixel font?
 4. **Shell colour:** keep the periwinkle body?
@@ -178,3 +178,15 @@ From direct feedback. Every place the player is stopped must have something visi
 - A collider is no bigger than the object it belongs to. Long shapes (ponds, walls) get a row of circles fitted to the rim, with small ones on the corners, not a few large ones.
 - Anything thin and dark is invisible at night. Fences and railings get a light colour and a few lights.
 - Check with a top-down render that draws the colliders and bounds over the scene before saying a level is done.
+
+## Each wedding is its own game
+
+The owner found the dances boring. Every wedding now has a different job to do, all with stations to run between, built for two:
+
+| Wedding | Game | Mode |
+|---|---|---|
+| Metah's | setting up: flower tickets, bouquets, chairs | `setup` |
+| Anthony & Nicka's | cocktail hour: glass, ice, a held pour, garnish, deliver | `bar` |
+| Noah & Chloe's | a second line: gather guests into a line, lead it to the band, do not cross it | `parade` |
+
+The couples dance (`dance.js`) is not used by any level.

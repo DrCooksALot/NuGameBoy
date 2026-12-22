@@ -24,6 +24,11 @@ function tent(b, x, z, ry, goods = 0xe5484d) {
   for (let i = -1; i <= 1; i++) b.box(x + s * .5 + c * i * .5, .79, z + c * .5 - s * i * .5, .28, .16, .28, [goods, 0xffd27a, 0x3d8bd9][i + 1], -ry);
 }
 function chair(b, x, z, ry, col = 0xffffff) { b.box(x, 0, z, .46, .46, .46, col, ry); b.box(x - Math.sin(ry) * .2, .46, z - Math.cos(ry) * .2, .46, .56, .07, col, ry); }
+function ropeLine(b, X0, X1, Z0, Z1, skip = '') {            // posts with a rope and a light on each: the visible edge of a lawn. skip: sides to leave open, from 'nsew'
+  const post = (x, z) => { b.cyl(x, 0, z, .07, .62, 0xf6f2e8, 1, 6); b.dot(x, .7, z, .08, 0xffe9b0, 1.25); }, nx = Math.round((X1 - X0) / 2.2), nz = Math.round((Z1 - Z0) / 2.2);
+  for (const [z, k] of [[Z0, 'n'], [Z1, 's']]) if (!skip.includes(k)) { for (let i = 0; i <= nx; i++) post(X0 + (X1 - X0) * i / nx, z); b.box((X0 + X1) / 2, .5, z, X1 - X0, .05, .05, 0xd9c8a0); }
+  for (const [x, k] of [[X0, 'w'], [X1, 'e']]) if (!skip.includes(k)) { for (let i = 0; i <= nz; i++) post(x, Z0 + (Z1 - Z0) * i / nz); b.box(x, .5, (Z0 + Z1) / 2, .05, .05, Z1 - Z0, 0xd9c8a0); }
+}
 function roundTable(b, x, z) { b.cyl(x, 0, z, .09, .78, 0x6a5240, 1, 6); b.cyl(x, .78, z, 1.08, .07, 0xfff6e6, 1, 12); b.cyl(x, .5, z, 1.02, .28, 0xfff6e6, 1.04, 12);
   b.ball(x, 1.02, z, .17, 0xff9ab8); b.ball(x + .12, 1, z + .06, .12, 0xffffff); b.cyl(x, .85, z, .05, .1, 0x7ad7ff, 1, 6); b.dot(x + .34, .95, z, .05, 0xffe9a0, 1.25);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .6; chair(b, x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, Math.atan2(-Math.cos(a), -Math.sin(a)), 0xf2e6d0); } }
@@ -265,9 +270,7 @@ export const LEVELS = [
       for (let i = 0; i < 7; i++) b.ball(-1.05 + i * .35, 2.26 + Math.sin(i * 1.3) * .1, TZ - 1.62, .2, [0xff9ab8, 0xffffff, 0xd9628a, 0x8fbf7a][i % 4]);
       /* the reception: round tables on the lawn, lights strung from the tent out over them */
       const Q = c.P; c.spawn = { x: 0, z: 2.6 };
-      { const [X0, X1, Z0, Z1] = [-13.2, 13.2, -3.9, 6.8], post = (x, z) => { b.cyl(x, 0, z, .07, .62, 0xf6f2e8, 1, 6); b.dot(x, .7, z, .08, 0xffe9b0, 1.25); };                // rope and posts: the edge of the lawn in use
-        for (let x = X0; x <= X1 + .01; x += 2.2) { post(x, Z0); post(x, Z1); } for (let z = Z0 + 2.14; z < Z1 - .1; z += 2.14) { post(X0, z); post(X1, z); }
-        for (const z of [Z0, Z1]) b.box(0, .5, z, X1 - X0, .05, .05, 0xd9c8a0); for (const x of [X0, X1]) b.box(x, .5, (Z0 + Z1) / 2, .05, .05, Z1 - Z0, 0xd9c8a0); }
+      ropeLine(b, -13.2, 13.2, -3.9, 6.8);
       Q.tables.forEach(([x, z], i) => { b.cyl(x, 0, z, .12, .72, 0x8a8a96, 1, 6); b.cyl(x, .72, z, 1, .07, 0xf6f2ea, 1, 12); b.cyl(x, .5, z, 1.02, .22, 0xe8e2d6, 1, 12); b.dot(x, .86, z, .07, 0xffe9b0, 1.25); c.colliders.push({ x, z, r: 1.05 });
         b.cyl(x + 1.25, 0, z - .5, .04, 1.5, 0xfff6e6, 1, 5); sign(String(i + 1), x + 1.25, 1.5, z - .5, .5, .5, { bg: '#fff6e6', fg: '#2a1f5c', border: '#2a1f5c' }); });
       /* the work: three buckets of stems, the arranging bench, a stack of chairs, and markers where the chairs go */
@@ -285,10 +288,11 @@ export const LEVELS = [
     } },
 
   /* ───────────── 4 · ANTHONY & NICKA'S WEDDING — the reception ───────────── */
-  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024 · The Hampton Maid', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. no regrets.',
-    game: 'dance', icon: '♪', stars: [25, 50, 80],
-    how: 'Own the dance floor, together. One of you leads a move, the other answers it on the next beat, and the lead swaps.\nYour lead: pick any move as the ring closes. Following: copy the move in the bubble as the ring closes.\n◀ ▶ step · ▲ spin · ▼ dip · A jump',
-    P: { time: 48, bpm: 112, at: [0, -2.4], cam: [0, 4.6, 10.4, 0, 3.1, -2.4], col: 0xffd77e },
+  { id: 'wedding', tint: 0xd0ccf6, shot: [0, 1.2], prop: 'toast', caption: 'we closed the dance floor', outfit: { him: { top: 0x2a2a33, tie: 0x8a2a3a, legs: 0xc2313a } }, kicker: 'September 7, 2024 · The Hampton Maid', title: "Anthony & Nicka's Wedding", sub: 'red pants. rain jacket. open bar.',
+    game: 'bar', icon: '◆', stars: [30, 50, 75],
+    how: 'Cocktail hour, and you two are somehow behind the bar.\nEach order shows ice, a bottle colour and a garnish, ringed in the colour of the guest who wants it.\nTake a GLASS, add ICE, HOLD A at the bottle and let go in the green, add the GARNISH, walk it over.\nSTICK walk · A use · HOLD A pour · B pour out, or dash',
+    P: { time: 75, col: 0xffd77e, bounds: [-10.4, 10.4, -6.9, 5.6], cols: [0xff7a3a, 0xbfe8ff, 0xc8862a], gcols: [0x7ad84a, 0xff9a2a], spotCols: [0xff5f8f, 0x4ab8ff, 0xffd23a, 0x6ad87a, 0xb08af4, 0xff9a4a],
+      glasses: [-8.8, 3.6], ice: [-3.6, 4.8], bottles: [[9.7, .8, 0], [9.7, 2.4, 1], [9.7, 4, 2]], garnish: [[2.2, 4.8, 0], [4.8, 4.8, 1]], spots: [[-3.2, -5], [0, -5.7], [3.2, -5], [-3.6, -1.9], [3.6, -1.9], [0, -3.2]] },
     build(b, c) {
       sky(0x07061e, 0x221a5c, 0x181244, 700); lights(0x8c82dc, 0x2a4a3e, 1.55, 0xffcca8, 1.3, 3, 8, 6); fog(0x181244, 30, 96);
       island(b, 26, 0x2a6a50, { woods: 0x1a4a3a, hills: 0 });                                                               // The Hampton Maid, Hampton Bays: flat lawn, no hills out east
@@ -328,6 +332,14 @@ export const LEVELS = [
       for (const sx of [-1, 1]) { b.cyl(sx * 6.2, 0, 2.4, .09, 4.2, TRIM, 1, 6); stringLights(b, sx * 3.6, TZ + 3.6, sx * 6.2, 2.4, 3.6, [WARM, 0xffffff], 14, .7); stringLights(b, sx * 3.6, TZ + 3.6, -sx * 6.2, 2.4, 3.9, [WARM, 0xffffff], 18, 1); }
       b.box(0, 0, -8.6, 3.4, 1, 1, 0x2a2a33); for (const sx of [-1, 1]) { b.box(sx * 2.6, 0, -8.6, 1, 2, .9, 0x1c1a24); b.cyl(sx * 2.6, 1.3, -8.14, .32, .04, 0x55555f, 1, 10); }                                      // DJ booth + speakers
       sign('A ♥ N', 0, 1.25, -8.06, 2.2, .8, { bg: '#2a1f5c', fg: '#ffd77e', border: '#ffd77e', glow: true });
+      /* the bar, spread round the lawn so there is running to do: glasses, ice, three bottles on the counter, two garnishes */
+      { const P = c.P, W = 0xfff6e6, [gx, gz] = P.glasses, [ix, iz] = P.ice;
+        b.box(gx, 0, gz, 1.5, .8, 1, 0x8a6a4a); for (let k = 0; k < 6; k++) b.cyl(gx - .5 + (k % 3) * .5, .8, gz - .2 + (k > 2 ? .42 : 0), .1, .3, 0xdff4ff, 1.4, 6, .5); sign('GLASSES', gx, .42, gz + .52, 1.3, .34, { bg: '#fff6e6', fg: '#2c3a4a', border: '#2c3a4a' }); c.colliders.push({ x: gx, z: gz, r: .85 });
+        b.cyl(ix, 0, iz, .7, .7, 0x9aa4b0, 1.1, 10); for (let k = 0; k < 7; k++) b.box(ix + Math.cos(k * 2.4) * .34, .66 + (k % 2) * .1, iz + Math.sin(k * 2.4) * .34, .22, .2, .22, 0xdff4ff, k, .6); sign('ICE', ix, .3, iz + .74, .8, .32, { bg: '#fff6e6', fg: '#2c3a4a', border: '#2c3a4a' }); c.colliders.push({ x: ix, z: iz, r: .8 });
+        b.box(9.9, 0, 2.4, 1, 1, 4.6, 0x6a4a30); b.box(9.9, 1, 2.4, 1.2, .08, 4.8, W); for (const [x, z, k] of P.bottles) { b.cyl(x, 1.08, z, .17, .5, P.cols[k], 1, 8, .7); b.cyl(x, 1.58, z, .07, .26, P.cols[k], 1, 6, .7); b.dot(x - .62, .5, z, .16, P.cols[k], 1.2); c.colliders.push({ x: 9.9, z, r: .75 }); }
+        for (const [x, z, k] of P.garnish) { b.cyl(x, 0, z, .1, .8, W, 1, 6); b.cyl(x, .8, z, .5, .16, W, 1.25, 10); for (let j = 0; j < 5; j++) b.ball(x + Math.cos(j * 1.257) * .24, 1, z + Math.sin(j * 1.257) * .24, .15, P.gcols[k], .6); c.colliders.push({ x, z, r: .6 }); }
+        for (const sx of [-1, 1]) c.colliders.push({ x: sx * 8.6, z: -3.4, r: 1.45 }, { x: sx * 7.2, z: -2.6, r: .4 }, { x: sx * 9.4, z: -1.9, r: .4 }, { x: sx * 6.2, z: 2.4, r: .2 });
+        ropeLine(b, -11, 11, -7.5, 6.2); c.spawn = { x: 0, z: 2.4 }; }
       person(1, 0, -9.5, 0);
       let n = 0; for (const [x, z] of [[-8.4, -9.6], [-1.8, -12.8], [3.2, -13.2], [8, -12.4]]) { roundTable(b, x, z); person(n++ + 2, x - 1.25, z + .5, 1.2); person(n++ + 5, x + 1.25, z + .5, -1.2); }
       for (const sx of [-1, 1]) { roundTable(b, sx * 8.6, -3.4); person(n++ + 2, sx * 7.2, -2.6, sx > 0 ? -1.2 : 1.2); person(n++ + 5, sx * 9.4, -1.9, sx > 0 ? -2 : 2); }
@@ -341,9 +353,10 @@ export const LEVELS = [
   /* ───────────── 6 · NOAH & CHLOE'S WEDDING — the reason for the trip: a mansion on the bayou, a brass band ───────────── */
   { id: 'noahchloe', tint: 0xd0ccf6, shot: [0, .6], prop: 'toast', caption: 'the reason we came', outfit: { him: { top: 0x2a2a33, tie: 0x4fae6a }, her: { top: 0x3fb8a8, dots: 0xfff2a8, collar: 0xffffff } },
     kicker: 'April 2025 · New Orleans', title: "Noah & Chloe's Wedding", sub: 'a mansion on the bayou. the whole reason we went.',
-    game: 'dance', icon: '♫', stars: [25, 50, 80],
-    how: 'A mansion on the bayou and a brass band that will not slow down.\nYour lead: pick any move as the ring closes. Following: copy the move in the bubble as the ring closes.\n◀ ▶ step · ▲ spin · ▼ dip · A jump',
-    P: { time: 48, bpm: 120, at: [0, -1.6], cam: [0, 4.6, 11.2, 0, 3.1, -1.6], col: 0xffd27a },
+    game: 'parade', icon: '☂', stars: [60, 130, 220],
+    how: 'A second line: you lead, everybody follows.\nWalk up to guests and they fall in behind you. Lead the line into the gold ring by the band and they all pile onto the floor.\nA longer line is worth much more, but walk through it and it breaks.\nSTICK walk · A whistle guests over · B dash',
+    P: { time: 60, col: 0xffd27a, bounds: [-11.4, 7.1, -6.4, 5.8], band: [-3.6, -4.6], guests: 14,
+      homes: [[-9.5, 4.2], [-5, 4.6], [-1, 4.8], [3, 4.4], [5.8, 3.2], [5.6, .9], [2.6, -4.6], [-.6, -1.4], [1.8, 1.4], [-3.6, 1.8], [-10.2, -4.6], [-10.5, -1], [-5.2, -.4], [3.2, -1.4], [.4, -5.2], [5.9, -4.9]] },
     build(b, c) {
       sky(0x07061e, 0x1c2258, 0x141a40, 600); lights(0x8c8adc, 0x2a4a3e, 1.55, 0xffcca8, 1.3, 3, 8, 6); fog(0x141a40, 30, 90);
       island(b, 26, 0x275c42, { woods: 0x1a4a3a, hills: 0 });
@@ -386,6 +399,9 @@ export const LEVELS = [
       let n = 0; for (const [x, z, sx] of [[-7.4, -2.6, -1], [-8.4, 1, -1], [5.9, -1.8, 1]]) { roundTable(b, x, z); person(n++ + 12, x - sx * 1, z - .9, sx > 0 ? -1.2 : 1.2); person(n++ + 15, x + sx * .3, z - 1.3, sx > 0 ? -.6 : .6); }
       for (const [x, z, f] of [[-1.6, -9.6, .2], [1.2, -9.8, -.1], [3.4, -9, -.3], [BX + 3.4, -5.4, -1.4, .46], [5.4, -7.4, -.6]]) person(n++ + 20, x, z, f, x > BX ? .46 : 0);
       b.box(5.2, 0, -10.6, 2.2, .8, .8, 0xfff6e6); for (let k = 0; k < 6; k++) b.ball(4.5 + k * .28, .92, -10.6, .11, 0xf2e6c8);                                                  // a table of beignets, obviously
+      { const [gx, gz] = c.P.band; b.cyl(gx, .06, gz, 2.3, .03, 0xffd23a, 1, 28, .9); b.cyl(gx, .07, gz, 2, .03, 0x7a5236, 1, 28); for (let k = 0; k < 12; k++) b.dot(gx + Math.cos(k * .524) * 2.15, .16, gz + Math.sin(k * .524) * 2.15, .09, k % 2 ? 0xffd23a : 0xb04ad9, 1.25);      // where the parade ends: a gold ring in front of the band
+        for (const [x, z] of [[-7.4, -2.6], [-8.4, 1], [5.9, -1.8]]) c.colliders.push({ x, z, r: 1.5 }); for (const sx of [-1, 1]) c.colliders.push({ x: sx * 6.4, z: 3.6, r: .2 });
+        ropeLine(b, -12, 7.8, -7, 6.4, 'e'); c.spawn = { x: 0, z: 3 }; }
       c.amb.push(ambient({ n: 70, col: 0xc8ff7a, size: .1, area: 14, h: 5 }));
     } },
 

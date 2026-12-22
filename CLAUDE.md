@@ -20,7 +20,8 @@ Read `instructions.md`. It defines the graphics style and lists rules that came 
 - `three-years/js/games.js`: the game modes (`explore`, `heist`, `collect`, `catcher`, `runner`).
 - `three-years/js/setup.js`: the wedding setup game used by Metah's wedding (`setup`): flower tickets, a bench, bouquets, chairs.
 - `three-years/js/swim.js`: the three swimming games used by the spa level (`swim`).
-- `three-years/js/dance.js`: the couples dance used by the other two wedding levels (`dance`).
+- `three-years/js/party.js`: the other two weddings: cocktail hour (`bar`) and the second line parade (`parade`).
+- `three-years/js/dance.js`: the couples dance (`dance`). No level uses it now; kept in case.
 - `three-years/js/nola.js`: the New Orleans level and its `errands` mode (hotel room, French Quarter, Hilton pitch, airboat races, steamboat), all in one file.
 - `three-years/js/kit.js`: sprites, the `Batch` mesh builder, object models, signs.
 - `three-years/js/engine.js`: renderer, input, audio and music, networking, UI.
