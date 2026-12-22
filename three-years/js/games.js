@@ -4,6 +4,7 @@ import { THREE, world, Input, Cam, UI, Sfx, Music, rumble, clamp, lerp } from '.
 import { SONGS } from './songs.js';
 import { items, FX, makeChar, Batch } from './kit.js';
 export { dance } from './dance.js';        // every wedding: a couples dance
+export { swim } from './swim.js';          // the spa: three swimming games in one pool
 export { errands } from './nola.js';      // New Orleans has its own mechanic, kept beside its level
 
 /* shared: stick-relative free movement with circle colliders */

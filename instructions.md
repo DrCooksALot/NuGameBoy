@@ -82,7 +82,7 @@ All UI is HTML over the canvas, styled in `three-years/index.html`.
 
 - Vertical field of view 54° when the screen is squarer than 1.2 : 1 (phones in portrait), otherwise 44°.
 - Walk-around levels: the camera sits about 9 units up and 9 units south of the player, looking slightly down at them, and follows smoothly.
-- Fixed-view levels (dance, catch, runner) use one camera each; see each game's `cam()`. The dance camera sits close on the couple and drifts with them.
+- Fixed-view levels (dance, swim, catch, runner) use one camera each; see each game's `cam()`. The dance camera sits close on the couple and drifts with them.
 - Level openings are a short push-in from higher and further back. No orbiting.
 
 ## 8. Tone and writing
@@ -145,6 +145,8 @@ Synthesized with Web Audio; no audio files except one. Each level has its own up
 | Metah's Wedding | A small white tent next to a lake. A giant hill on one side. On the other side, a small bathroom up its own hill. The reception was on a big lawn right next to the lake. Built with the camera looking across the lawn at the tent, lake behind it, hill left, bathroom right. At night (confirmed). |
 | Anthony & Nicka's Wedding | At night, at The Hampton Maid in Hampton Bays. The windmill is the thing that must be recognisable; white tent on the lawn, dance floor out front under string lights. Sourced: the vintage windmill, large outdoor evening weddings under a tent, rooms on the property. Guessed: the inn's exact look (long, low, grey shingle, white trim), the hedge and hydrangeas, the tent's size and position. |
 | Noah & Chloe's Wedding | In New Orleans, at night, at a mansion on the bayou. It was the reason for the New Orleans trip. Its own level, right after New Orleans. The owner gave only "a mansion on the bayou"; everything else is a guess: white columns and two galleries, live oak and cypress with moss, dock, moon on the water, brass band, beignets. |
+| New Orleans | Sunny and rainy on alternate days: showers roll in and out while you walk the Quarter. A giant red steamboat. They stayed in the French Quarter the whole time. |
+| A Day at the Spa | QC NY on Governors Island, daytime. Replaces Waiting for Godot. Three swimming games in one pool (rings, a race, going under together). Sourced: restored brick army barracks, heated outdoor pools facing lower Manhattan, a pool with music underwater, a sauna with the skyline cut out of wood. Guessed: the deck layout, loungers, the orange ferry passing. |
 
 ## Weddings are dances (from the owner)
 
@@ -162,7 +164,7 @@ How it works (`three-years/js/dance.js`):
 
 Ask about these one level at a time; do not guess in bulk.
 
-1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Still to ask: New Orleans, Waiting for Godot, Happy Birthday.
+1. **Per-level mood, one line each:** weather and the single thing that must be recognisable. Still to ask: Happy Birthday. Also the date of the spa day.
 2. **Sprite detail:** keep 24 × 30, or go larger? More animation for the leads (sitting, hugging, dancing)?
 3. **Type:** stay with Courier New, or bundle a real pixel font?
 4. **Shell colour:** keep the periwinkle body?
