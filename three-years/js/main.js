@@ -1,5 +1,5 @@
 // Three Years — flow: title → menu → (lobby) → level intro → play → memory card → finale.
-import { THREE, $, world, renderer, clearWorld, killTweens, tween, wait, fade, Cam, Input, Sfx, Net, UI, Store, App, Diag, setMode, start, snapshot, bakeShadows, Music, rng, params, lerp } from './engine.js';
+import { THREE, $, world, renderer, clearWorld, disposeTree, killTweens, tween, wait, fade, Cam, Input, Sfx, Net, UI, Store, App, Diag, setMode, start, snapshot, bakeShadows, Music, rng, params, lerp } from './engine.js';
 import { Batch, makeChar, FX, prop, setTint } from './kit.js';
 import { time as lookTime } from './look.js';
 import { LEVELS, titleScene } from './levels.js';
@@ -132,7 +132,12 @@ async function play(i, seed) {
   Net.on('ready', () => { S.theirReady = true; });
   Music.play(SONGS[L.id]);
   const pb = L.P.bounds, lit = L.lit || [pb ? [pb[0] - 9, pb[1] + 9, pb[2] - 13, pb[3] + 5] : [-22, 22, -26, 16]];      // the areas that get baked shadows and light
-  const b = new Batch(L.lit ? [...L.lit, ...(L.zones || [])] : null); L.build(b, ctx); b.build(world, lit); S.amb = ctx.amb; bakeShadows();
+  // the scenery, kept apart from the people and the things they carry so that it can be swapped for the same place after dark
+  let env = [];
+  const scenery = (night) => { for (const o of env) { world.remove(o); disposeTree(o); } const had = new Set(world.children); ctx.amb = [];
+    const b = new Batch(L.lit ? [...L.lit, ...(L.zones || [])] : null); L.build(b, ctx, night); b.build(world, lit); S.amb = ctx.amb; bakeShadows(); env = world.children.filter((o) => !had.has(o)); };
+  ctx.nightfall = () => { setTint(L.night); me.tint(L.night); pal.tint(L.night); scenery(true); };
+  scenery(false);
   me.g.position.set(ctx.spawn.x, 0, ctx.spawn.z); pal.g.position.set(ctx.spawn.x + 1.2, 0, ctx.spawn.z + .6); me.face = pal.face = Math.PI; world.add(me.g, pal.g);
   const game = S.game = GAMES[L.game](ctx);
 
@@ -199,6 +204,7 @@ async function outro(tok, i, mine) {
 
 /* the reward: pose the two of them in the diorama, flash, keep the picture */
 async function photo(tok, L, ctx) {
+  if (L.night) { await fade(0, .5); if (tok !== S.run) return ''; ctx.nightfall(); }
   const me = ctx.me, pal = ctx.pal, her = S.who === 'her' ? me : pal, him = her === me ? pal : me;
   const [cx, cz] = L.shot || [me.g.position.x, me.g.position.z];
   her.g.position.set(cx - .52, 0, cz); him.g.position.set(cx + .52, 0, cz);
@@ -210,7 +216,10 @@ async function photo(tok, L, ctx) {
   FX.burst(cx, 2.1, cz, [0xff7ab6, 0xff9ab8, 0xffffff], 10, 1.6, 1.5, 1.6, 1.4);
   S.idle = (dt) => { her.anim(0, 0); him.anim(0, 0); };
   setMode({ update(dt, t) { common(dt, t); S.idle(dt, t); } });
-  Cam.k = 60; Cam.set(cx, 2.3, cz + 3.6, cx, 1.0, cz); Cam.snap();
+  const [ch, cd, cy] = L.shotCam || [2.3, 3.6, 1];
+  if (L.night) { const [h, z, lz] = L.nightCam; Cam.k = 60; Cam.set(cx, h, cz + z, cx, .6, cz + lz); Cam.snap(); UI.pop('later that night'); await fade(1, .9); if (tok !== S.run) return '';      // first the whole lawn, lit up, then in close
+    Cam.k = 0; await wait(1.3); if (tok !== S.run) return ''; Cam.k = 3; Cam.set(cx, ch, cz + cd, cx, cy, cz); await wait(1.5); if (tok !== S.run) return ''; }
+  Cam.k = 60; Cam.set(cx, ch, cz + cd, cx, cy, cz); Cam.snap();
   await wait(.9); if (tok !== S.run) return '';
   const snap = snapshot(); Sfx.noise(.07, .35); Sfx.beep(1800, .05, 'square', .08); UI.pop('♥');
   await wait(.75); return snap;
